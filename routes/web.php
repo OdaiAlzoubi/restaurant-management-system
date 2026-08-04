@@ -1,10 +1,11 @@
 <?php
 
+use App\Domains\Auth\Support\HomeRouteResolver;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return Auth::check() ? redirect('/dashboard') : redirect('/login');
+    return Auth::check() ? redirect(HomeRouteResolver::resolve(Auth::user())) : redirect('/login');
 })->name('root');
 
 require __DIR__.'/domains/auth.php';

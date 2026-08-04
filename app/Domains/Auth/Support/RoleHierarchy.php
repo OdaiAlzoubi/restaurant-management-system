@@ -36,6 +36,23 @@ class RoleHierarchy
         return $max;
     }
 
+    public static function highestRole(User $user): ?string
+    {
+        $best = null;
+        $bestRank = -1;
+
+        foreach ($user->roles as $role) {
+            $rank = self::RANK[$role->name] ?? -1;
+
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $best = $role->name;
+            }
+        }
+
+        return $best;
+    }
+
     public static function labels(): array
     {
         return array_combine(self::ROLES, array_map(fn (string $role) => Str::headline($role), self::ROLES));

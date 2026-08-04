@@ -20,16 +20,33 @@ function rmsUser(string $role): User
     return $user;
 }
 
-it('logs a valid staff member in and reaches the dashboard', function () {
-    $user = rmsUser('waiter');
+it('redirects a staff member to their role home after login', function (string $role, string $home) {
+    $user = rmsUser($role);
 
     $this->post('/login', [
         'email' => $user->email,
         'password' => 'password',
-    ])->assertRedirect('/dashboard');
+    ])->assertRedirect($home);
 
     expect(auth()->check())->toBeTrue();
-});
+})->with([
+    'admin' => ['admin', '/dashboard'],
+    'manager' => ['manager', '/dashboard'],
+    'cashier' => ['cashier', '/cashier/payments'],
+    'waiter' => ['waiter', '/waiter'],
+    'kitchen_staff' => ['kitchen_staff', '/kitchen'],
+]);
+
+it('redirects an authenticated user to their role home on the root route', function (string $role, string $home) {
+    $user = rmsUser($role);
+
+    $this->actingAs($user)->get('/')->assertRedirect($home);
+})->with([
+    'admin' => ['admin', '/dashboard'],
+    'cashier' => ['cashier', '/cashier/payments'],
+    'waiter' => ['waiter', '/waiter'],
+    'kitchen_staff' => ['kitchen_staff', '/kitchen'],
+]);
 
 it('rejects an invalid password', function () {
     $user = rmsUser('waiter');
