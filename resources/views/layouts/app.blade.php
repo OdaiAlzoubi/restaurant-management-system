@@ -21,7 +21,7 @@
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     @auth
                         <li class="nav-item">
-                            <a class="nav-link active" href="{{ route('dashboard') }}">Dashboard</a>
+                            <a class="nav-link active" href="{{ \App\Domains\Auth\Support\HomeRouteResolver::resolve(Auth::user()) }}">Dashboard</a>
                         </li>
                     @endauth
                     @can('manage-menu')

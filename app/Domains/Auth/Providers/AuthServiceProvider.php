@@ -8,7 +8,9 @@ use App\Domains\Auth\Actions\ResetPasswordAction;
 use App\Domains\Auth\Events\StaffAccountCreated;
 use App\Domains\Auth\Events\UserRoleChanged;
 use App\Domains\Auth\Http\Responses\RoleAwareLoginResponse;
+use App\Domains\Auth\Http\Responses\RoleAwarePasswordConfirmedResponse;
 use App\Domains\Auth\Http\Responses\RoleAwarePasswordResetResponse;
+use App\Domains\Auth\Http\Responses\RoleAwareTwoFactorLoginResponse;
 use App\Domains\Auth\Listeners\LogStaffAuditListener;
 use App\Domains\Auth\Listeners\LogUserRoleAuditListener;
 use App\Domains\Auth\Listeners\SetLastLoginAtListener;
@@ -26,7 +28,9 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Contracts\PasswordConfirmedResponse as PasswordConfirmedResponseContract;
 use Laravel\Fortify\Contracts\PasswordResetResponse as PasswordResetResponseContract;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
 use Laravel\Fortify\Fortify;
 
 class AuthServiceProvider extends ServiceProvider
@@ -81,6 +85,8 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(LoginResponseContract::class, RoleAwareLoginResponse::class);
+        $this->app->singleton(TwoFactorLoginResponseContract::class, RoleAwareTwoFactorLoginResponse::class);
+        $this->app->singleton(PasswordConfirmedResponseContract::class, RoleAwarePasswordConfirmedResponse::class);
         $this->app->singleton(PasswordResetResponseContract::class, RoleAwarePasswordResetResponse::class);
     }
 }

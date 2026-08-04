@@ -48,6 +48,51 @@ it('redirects an authenticated user to their role home on the root route', funct
     'kitchen_staff' => ['kitchen_staff', '/kitchen'],
 ]);
 
+it('resolves every Fortify post-authentication response to the role-aware implementation', function (string $contract, string $implementation, array $context = []) {
+    expect(app($contract, $context))->toBeInstanceOf($implementation);
+})->with([
+    'login' => [
+        Laravel\Fortify\Contracts\LoginResponse::class,
+        App\Domains\Auth\Http\Responses\RoleAwareLoginResponse::class,
+    ],
+    'two-factor-login' => [
+        Laravel\Fortify\Contracts\TwoFactorLoginResponse::class,
+        App\Domains\Auth\Http\Responses\RoleAwareTwoFactorLoginResponse::class,
+    ],
+    'password-confirmed' => [
+        Laravel\Fortify\Contracts\PasswordConfirmedResponse::class,
+        App\Domains\Auth\Http\Responses\RoleAwarePasswordConfirmedResponse::class,
+    ],
+    'password-reset' => [
+        Laravel\Fortify\Contracts\PasswordResetResponse::class,
+        App\Domains\Auth\Http\Responses\RoleAwarePasswordResetResponse::class,
+        ['status' => 'passwords.reset'],
+    ],
+]);
+
+it('renders a role-aware dashboard link in the navigation', function (string $role, string $route, string $href) {
+    $this->seed(DemoRestaurantSeeder::class);
+
+    $restaurant = App\Domains\Restaurant\Models\Restaurant::first();
+    $branch = App\Domains\Restaurant\Models\Branch::first();
+
+    $user = rmsUser($role);
+    $user->update([
+        'restaurant_id' => $restaurant->id,
+        'branch_id' => $branch->id,
+    ]);
+
+    $this->actingAs($user->refresh())
+        ->get($route)
+        ->assertOk()
+        ->assertSee('href="'.$href.'"', false);
+})->with([
+    'admin' => ['admin', '/dashboard', '/dashboard'],
+    'cashier' => ['cashier', '/cashier/payments', '/cashier/payments'],
+    'waiter' => ['waiter', '/waiter', '/waiter'],
+    'kitchen_staff' => ['kitchen_staff', '/kitchen', '/kitchen'],
+]);
+
 it('rejects an invalid password', function () {
     $user = rmsUser('waiter');
 
