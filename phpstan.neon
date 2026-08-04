@@ -1,0 +1,22 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+
+    level: 5
+
+    parallel:
+        maximumNumberOfProcesses: 1
+
+    excludePaths:
+        - app/Providers/FortifyServiceProvider.php
+
+    tmpDir: storage/phpstan
+
+    reportUnmatchedIgnoredErrors: false
+
+    checkMissingIterableValueType: false
+
+    checkGenericClassInNonGenericObjectType: false

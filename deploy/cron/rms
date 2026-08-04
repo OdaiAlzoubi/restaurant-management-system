@@ -1,0 +1,6 @@
+# RMS — system crontab entry (production)
+# Install with: crontab -e (as the deploy user, or root for the www-data user):
+#   * * * * * php /var/www/rms/artisan schedule:run >> /dev/null 2>&1
+# Review scheduled jobs after deploy: php artisan schedule:list
+
+* * * * * php /var/www/rms/artisan schedule:run >> /dev/null 2>&1

@@ -1,0 +1,90 @@
+# RMS — staging parity topology (see plan §11.9).
+# Services: nginx, app (php-fpm), mysql, queue-worker, scheduler.
+#
+# Bring up:          docker compose up -d
+# First-time setup:  docker compose exec app php artisan migrate --force --seed
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: rms
+      MYSQL_USER: rms
+      MYSQL_PASSWORD: rms
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    env_file: .env.production.example
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_HOST: mysql
+      DB_DATABASE: rms
+      DB_USERNAME: rms
+      DB_PASSWORD: rms
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    volumes:
+      - ./:/var/www/rms
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  queue-worker:
+    build: .
+    command: php artisan queue:work --sleep=3 --tries=3
+    env_file: .env.production.example
+    environment:
+      APP_ENV: production
+      DB_HOST: mysql
+      DB_DATABASE: rms
+      DB_USERNAME: rms
+      DB_PASSWORD: rms
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    volumes:
+      - ./:/var/www/rms
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  scheduler:
+    build: .
+    command: ['sh', '-c', 'while true; do php artisan schedule:run --no-interaction; sleep 60; done']
+    env_file: .env.production.example
+    environment:
+      APP_ENV: production
+      DB_HOST: mysql
+      DB_DATABASE: rms
+      DB_USERNAME: rms
+      DB_PASSWORD: rms
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    volumes:
+      - ./:/var/www/rms
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/rms
+      - ./deploy/nginx/rms.docker.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+volumes:
+  mysql-data:
