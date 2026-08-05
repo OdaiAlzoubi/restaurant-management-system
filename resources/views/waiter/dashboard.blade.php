@@ -1,22 +1,22 @@
 @extends('layouts.app')
 
-@section('title', 'Waiter Dashboard')
+@section('title', __('waiter.title'))
 
 @section('content')
     <div class="d-flex align-items-center justify-content-between mb-4">
         <h1 class="h3 mb-0">
-            <i class="bi bi-person-workspace me-2"></i>Tables
+            <i class="bi bi-person-workspace me-2"></i>{{ __('waiter.tables') }}
         </h1>
         <span class="text-muted small" id="last-refresh">—</span>
     </div>
 
     <div class="alert alert-info">
         <i class="bi bi-info-circle me-1"></i>
-        Tap a table to place a customer order. Serve a ready order when the food is brought out.
+        {{ __('waiter.info') }}
     </div>
 
     <div id="tables-grid" class="row g-4">
-        <div class="col-12 text-center text-muted py-5">Loading tables…</div>
+        <div class="col-12 text-center text-muted py-5">{{ __('waiter.loading') }}</div>
     </div>
 
     <form id="new-order-form" method="POST" action="{{ route('waiter.tables.orders.store', ['table' => '__TABLE__']) }}" class="d-none">
@@ -30,7 +30,7 @@
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="new-order-title">New order</h5>
+                    <h5 class="modal-title" id="new-order-title">{{ __('waiter.new_order') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -53,8 +53,8 @@
                     </div>
                 </div>
                 <div class="modal-footer d-flex justify-content-between align-items-center">
-                    <span class="text-muted small">Selected: <strong id="pick-count">0</strong></span>
-                    <button type="button" class="btn btn-success" id="submit-new-order">Place order</button>
+                    <span class="text-muted small">{{ __('waiter.selected') }}<strong id="pick-count">0</strong></span>
+                    <button type="button" class="btn btn-success" id="submit-new-order">{{ __('waiter.place_order') }}</button>
                 </div>
             </div>
         </div>
@@ -71,8 +71,29 @@
 @endpush
 
 @push('scripts')
+    @php
+        $i18n = [
+            'available' => __('status.available'),
+            'occupied' => __('status.occupied'),
+            'inactive' => __('status.inactive'),
+            'pending' => __('status.pending'),
+            'accepted' => __('status.accepted'),
+            'preparing' => __('status.preparing'),
+            'ready' => __('status.ready'),
+            'served' => __('status.served'),
+            'items' => __('waiter.items'),
+            'total' => __('waiter.total'),
+            'serve_order' => __('waiter.serve_order'),
+            'no_active_order' => __('waiter.no_active_order'),
+            'no_tables' => __('waiter.no_tables'),
+            'seats' => __('waiter.seats'),
+            'updated' => __('waiter.updated'),
+            'new_order' => __('waiter.new_order'),
+        ];
+    @endphp
     <script nonce="{{ $cspNonce }}">
         (function () {
+            const i18n = @json($i18n);
             const grid = document.getElementById('tables-grid');
             const refreshEl = document.getElementById('last-refresh');
             const url = @json(route('waiter.tables.data'));
@@ -83,17 +104,17 @@
             let selectedTableId = null;
 
             const statusBadge = {
-                available: ['bg-success', 'Available'],
-                occupied: ['bg-warning text-dark', 'Occupied'],
-                inactive: ['bg-secondary', 'Inactive'],
+                available: ['bg-success', i18n.available],
+                occupied: ['bg-warning text-dark', i18n.occupied],
+                inactive: ['bg-secondary', i18n.inactive],
             };
 
             const orderLabels = {
-                pending: ['bg-warning text-dark', 'Pending'],
-                accepted: ['bg-info text-dark', 'Accepted'],
-                preparing: ['bg-primary text-white', 'Preparing'],
-                ready: ['bg-success text-white', 'Ready'],
-                served: ['bg-secondary text-white', 'Served'],
+                pending: ['bg-warning text-dark', i18n.pending],
+                accepted: ['bg-info text-dark', i18n.accepted],
+                preparing: ['bg-primary text-white', i18n.preparing],
+                ready: ['bg-success text-white', i18n.ready],
+                served: ['bg-secondary text-white', i18n.served],
             };
 
             function selectedCount() {
@@ -131,10 +152,10 @@
 
             function render(payload) {
                 const tables = payload.tables || [];
-                refreshEl.textContent = 'Updated ' + new Date().toLocaleTimeString();
+                refreshEl.textContent = i18n.updated + ' ' + new Date().toLocaleTimeString();
 
                 if (tables.length === 0) {
-                    grid.innerHTML = '<div class="col-12 text-center text-muted py-5">No tables for this branch.</div>';
+                    grid.innerHTML = '<div class="col-12 text-center text-muted py-5">' + i18n.no_tables + '</div>';
                     return;
                 }
 
@@ -153,21 +174,21 @@
                                     <span class="badge rounded-pill ${oc2}">${ol2}</span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between px-0 small">
-                                    <span>Items</span><span>${order.items_count}</span>
+                                    <span>${i18n.items}</span><span>${order.items_count}</span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between px-0">
-                                    <span class="fw-semibold">Total</span>
+                                    <span class="fw-semibold">${i18n.total}</span>
                                     <span class="fw-semibold">$${parseFloat(order.total_amount).toFixed(2)}</span>
                                 </li>
                             </ul>
                             ${order.status === 'ready'
                                 ? `<form method="POST" action="${serveUrl}">
                                         <input type="hidden" name="_token" value="${csrf}">
-                                        <button class="btn btn-success w-100">Serve order</button>
+                                        <button class="btn btn-success w-100">${i18n.serve_order}</button>
                                    </form>`
                                 : ''}`;
                     } else {
-                        body = '<div class="text-muted small py-2">No active order</div>';
+                        body = '<div class="text-muted small py-2">' + i18n.no_active_order + '</div>';
                     }
 
                     return `
@@ -178,7 +199,7 @@
                                         <h5 class="mb-0">${table.label}</h5>
                                         <span class="badge rounded-pill ${oc}">${ol}</span>
                                     </div>
-                                    <div class="text-muted small mb-2">${table.seats_count} seats</div>
+                                    <div class="text-muted small mb-2">${table.seats_count} ${i18n.seats}</div>
                                     ${body}
                                 </div>
                             </div>
@@ -191,7 +212,7 @@
                 const card = e.target.closest('.table-card');
                 if (!card) return;
                 selectedTableId = card.dataset.tableId;
-                document.getElementById('new-order-title').textContent = 'New order — ' + card.querySelector('h5').textContent;
+                document.getElementById('new-order-title').textContent = i18n.new_order + ' — ' + card.querySelector('h5').textContent;
                 document.querySelectorAll('.pick-qty').forEach((el) => { el.value = 0; });
                 document.getElementById('pick-count').textContent = '0';
                 bootstrap.Modal.getOrCreateInstance(modalEl).show();

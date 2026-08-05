@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Branch')
+@section('title', __('branches.edit_title'))
 
 @section('content')
-    <h1 class="h3 mb-4">Edit Branch — {{ $branch->name }}</h1>
+    <h1 class="h3 mb-4">{{ __('branches.edit_heading', ['name' => $branch->name]) }}</h1>
 
     @include('admin.branches._form', [
         'branch' => $branch,
         'action' => route('admin.branches.update', $branch),
         'method' => 'PUT',
-        'submitLabel' => 'Save Changes',
+        'submitLabel' => __('common.save_changes'),
     ])
 @endsection

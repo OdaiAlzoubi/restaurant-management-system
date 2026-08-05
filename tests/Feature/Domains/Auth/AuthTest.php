@@ -1,11 +1,21 @@
 <?php
 
+use App\Domains\Auth\Http\Responses\RoleAwareLoginResponse;
+use App\Domains\Auth\Http\Responses\RoleAwarePasswordConfirmedResponse;
+use App\Domains\Auth\Http\Responses\RoleAwarePasswordResetResponse;
+use App\Domains\Auth\Http\Responses\RoleAwareTwoFactorLoginResponse;
+use App\Domains\Restaurant\Models\Branch;
+use App\Domains\Restaurant\Models\Restaurant;
 use App\Shared\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\PasswordConfirmedResponse;
+use Laravel\Fortify\Contracts\PasswordResetResponse;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
@@ -30,11 +40,11 @@ it('redirects a staff member to their role home after login', function (string $
 
     expect(auth()->check())->toBeTrue();
 })->with([
-    'admin' => ['admin', '/dashboard'],
-    'manager' => ['manager', '/dashboard'],
-    'cashier' => ['cashier', '/cashier/payments'],
-    'waiter' => ['waiter', '/waiter'],
-    'kitchen_staff' => ['kitchen_staff', '/kitchen'],
+    'admin' => ['admin', '/en/dashboard'],
+    'manager' => ['manager', '/en/dashboard'],
+    'cashier' => ['cashier', '/en/cashier/payments'],
+    'waiter' => ['waiter', '/en/waiter'],
+    'kitchen_staff' => ['kitchen_staff', '/en/kitchen'],
 ]);
 
 it('redirects an authenticated user to their role home on the root route', function (string $role, string $home) {
@@ -42,30 +52,30 @@ it('redirects an authenticated user to their role home on the root route', funct
 
     $this->actingAs($user)->get('/')->assertRedirect($home);
 })->with([
-    'admin' => ['admin', '/dashboard'],
-    'cashier' => ['cashier', '/cashier/payments'],
-    'waiter' => ['waiter', '/waiter'],
-    'kitchen_staff' => ['kitchen_staff', '/kitchen'],
+    'admin' => ['admin', '/en/dashboard'],
+    'cashier' => ['cashier', '/en/cashier/payments'],
+    'waiter' => ['waiter', '/en/waiter'],
+    'kitchen_staff' => ['kitchen_staff', '/en/kitchen'],
 ]);
 
 it('resolves every Fortify post-authentication response to the role-aware implementation', function (string $contract, string $implementation, array $context = []) {
     expect(app($contract, $context))->toBeInstanceOf($implementation);
 })->with([
     'login' => [
-        Laravel\Fortify\Contracts\LoginResponse::class,
-        App\Domains\Auth\Http\Responses\RoleAwareLoginResponse::class,
+        LoginResponse::class,
+        RoleAwareLoginResponse::class,
     ],
     'two-factor-login' => [
-        Laravel\Fortify\Contracts\TwoFactorLoginResponse::class,
-        App\Domains\Auth\Http\Responses\RoleAwareTwoFactorLoginResponse::class,
+        TwoFactorLoginResponse::class,
+        RoleAwareTwoFactorLoginResponse::class,
     ],
     'password-confirmed' => [
-        Laravel\Fortify\Contracts\PasswordConfirmedResponse::class,
-        App\Domains\Auth\Http\Responses\RoleAwarePasswordConfirmedResponse::class,
+        PasswordConfirmedResponse::class,
+        RoleAwarePasswordConfirmedResponse::class,
     ],
     'password-reset' => [
-        Laravel\Fortify\Contracts\PasswordResetResponse::class,
-        App\Domains\Auth\Http\Responses\RoleAwarePasswordResetResponse::class,
+        PasswordResetResponse::class,
+        RoleAwarePasswordResetResponse::class,
         ['status' => 'passwords.reset'],
     ],
 ]);
@@ -73,8 +83,8 @@ it('resolves every Fortify post-authentication response to the role-aware implem
 it('renders a role-aware dashboard link in the navigation', function (string $role, string $route, string $href) {
     $this->seed(DemoRestaurantSeeder::class);
 
-    $restaurant = App\Domains\Restaurant\Models\Restaurant::first();
-    $branch = App\Domains\Restaurant\Models\Branch::first();
+    $restaurant = Restaurant::first();
+    $branch = Branch::first();
 
     $user = rmsUser($role);
     $user->update([
@@ -87,10 +97,10 @@ it('renders a role-aware dashboard link in the navigation', function (string $ro
         ->assertOk()
         ->assertSee('href="'.$href.'"', false);
 })->with([
-    'admin' => ['admin', '/dashboard', '/dashboard'],
-    'cashier' => ['cashier', '/cashier/payments', '/cashier/payments'],
-    'waiter' => ['waiter', '/waiter', '/waiter'],
-    'kitchen_staff' => ['kitchen_staff', '/kitchen', '/kitchen'],
+    'admin' => ['admin', '/en/dashboard', 'http://localhost/en/dashboard'],
+    'cashier' => ['cashier', '/en/cashier/payments', 'http://localhost/en/cashier/payments'],
+    'waiter' => ['waiter', '/en/waiter', 'http://localhost/en/waiter'],
+    'kitchen_staff' => ['kitchen_staff', '/en/kitchen', 'http://localhost/en/kitchen'],
 ]);
 
 it('rejects an invalid password', function () {
@@ -122,7 +132,7 @@ it('throttles login attempts to five per minute', function () {
     for ($i = 0; $i < 5; $i++) {
         $this->post('/login', [
             'email' => $user->email,
-            'password' => 'wrong-password-' . $i,
+            'password' => 'wrong-password-'.$i,
         ])->assertSessionHasErrors('email');
     }
 
@@ -153,14 +163,14 @@ it('sends a password reset link and allows resetting the password', function () 
 });
 
 it('redirects guests to login on the dashboard', function () {
-    $this->get('/dashboard')->assertRedirect('/login');
+    $this->get('/dashboard')->assertRedirect('/en/dashboard');
 });
 
 it('requires every role to authenticate to reach the dashboard', function (string $role, int $expected) {
     $this->seed(DemoRestaurantSeeder::class);
 
-    $restaurant = App\Domains\Restaurant\Models\Restaurant::first();
-    $branch = App\Domains\Restaurant\Models\Branch::first();
+    $restaurant = Restaurant::first();
+    $branch = Branch::first();
 
     $user = rmsUser($role);
     $user->update([
@@ -168,7 +178,7 @@ it('requires every role to authenticate to reach the dashboard', function (strin
         'branch_id' => $branch->id,
     ]);
 
-    $this->actingAs($user->refresh())->get('/dashboard')->assertStatus($expected);
+    $this->actingAs($user->refresh())->get('/en/dashboard')->assertStatus($expected);
 })->with([
     'super_admin' => ['super_admin', 200],
     'admin' => ['admin', 200],

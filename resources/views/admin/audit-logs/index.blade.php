@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Audit Logs')
+@section('title', __('audit-logs.title'))
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0"><i class="bi bi-journal-text me-2"></i>Audit Logs</h1>
+        <h1 class="h3 mb-0"><i class="bi bi-journal-text me-2"></i>{{ __('audit-logs.title') }}</h1>
         <form method="GET" action="{{ route('admin.audit-logs.index') }}" class="d-flex gap-2">
             <select name="action" class="form-select form-select-sm" onchange="this.form.submit()">
-                <option value="">All actions</option>
+                <option value="">{{ __('audit-logs.all_actions') }}</option>
                 @foreach ($actions as $action)
                     <option value="{{ $action }}" @selected(request('action') === $action)>{{ $action }}</option>
                 @endforeach
@@ -20,11 +20,11 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-dark">
                     <tr>
-                        <th>Time</th>
-                        <th>User</th>
-                        <th>Action</th>
-                        <th>Resource</th>
-                        <th>IP / Agent</th>
+                        <th>{{ __('common.time') }}</th>
+                        <th>{{ __('common.user') }}</th>
+                        <th>{{ __('common.action') }}</th>
+                        <th>{{ __('common.resource') }}</th>
+                        <th>{{ __('audit-logs.ip_agent') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -35,7 +35,7 @@
                                 @if ($log->user)
                                     {{ $log->user->name }} <span class="text-muted">({{ $log->user->email }})</span>
                                 @else
-                                    <span class="text-muted">system</span>
+                                    <span class="text-muted">{{ __('audit-logs.system') }}</span>
                                 @endif
                             </td>
                             <td><span class="badge bg-info text-dark">{{ $log->action }}</span></td>
@@ -54,7 +54,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-4">No audit entries yet.</td>
+                            <td colspan="5" class="text-center text-muted py-4">{{ __('audit-logs.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

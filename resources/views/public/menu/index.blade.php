@@ -6,7 +6,7 @@
     <div class="text-center py-5">
         <h1 class="display-5 fw-bold">{{ $restaurant->getTranslation('name', app()->getLocale(), false) }}</h1>
         @if ($restaurant->logo_path)
-            <img src="{{ Storage::url($restaurant->logo_path) }}" class="mt-2" style="max-height: 90px" alt="logo">
+            <img src="{{ Storage::url($restaurant->logo_path) }}" class="mt-2" style="max-height: 90px" alt="{{ __('public-menu.logo_alt') }}">
         @endif
     </div>
 
@@ -51,7 +51,7 @@
 
                                     @if ($item->addons->isNotEmpty())
                                         <div class="mt-2">
-                                            <span class="text-muted small">Add-ons:</span>
+                                            <span class="text-muted small">{{ __('public-menu.addons') }}</span>
                                             <div class="d-flex flex-wrap gap-1">
                                                 @foreach ($item->addons as $addon)
                                                     <label class="badge bg-light text-dark border addon-label" style="cursor: pointer" data-price="{{ (float) $addon->price }}">
@@ -71,7 +71,7 @@
                                             <button class="btn btn-outline-secondary qty-plus" type="button">+</button>
                                         </div>
                                         <button class="btn btn-primary btn-sm flex-grow-1 add-to-cart" type="button">
-                                            <i class="bi bi-cart-plus me-1"></i>Add
+                                            <i class="bi bi-cart-plus me-1"></i>{{ __('public-menu.add') }}
                                         </button>
                                     </div>
                                 </div>
@@ -81,7 +81,7 @@
                 </div>
             </section>
         @empty
-            <div class="text-center text-muted py-5">The menu is empty.</div>
+            <div class="text-center text-muted py-5">{{ __('public-menu.empty') }}</div>
         @endforelse
     </div>
 
@@ -94,7 +94,7 @@
     <div class="cart-bar d-none" id="cart-bar">
         <div class="container d-flex align-items-center justify-content-between py-2">
             <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
-                <i class="bi bi-cart3 me-1"></i>Cart (<span id="cart-count">0</span>)
+                <i class="bi bi-cart3 me-1"></i>{{ __('public-menu.cart') }}<span id="cart-count">0</span>)
             </button>
             <span class="text-white fw-bold" id="cart-total">$0.00</span>
         </div>
@@ -102,22 +102,22 @@
 
     <div class="offcanvas offcanvas-bottom" tabindex="-1" id="cartOffcanvas" style="height: 70vh">
         <div class="offcanvas-header">
-            <h5 class="offcanvas-title">Your order</h5>
+            <h5 class="offcanvas-title">{{ __('public-menu.your_order') }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body">
             <div class="cart-items"></div>
             <div class="form-group my-3">
-                <label for="order-notes" class="form-label">Notes for the kitchen</label>
+                <label for="order-notes" class="form-label">{{ __('public-menu.notes') }}</label>
                 <textarea id="order-notes" class="form-control" rows="2" maxlength="500"></textarea>
             </div>
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <span class="text-muted">Total</span>
+                    <span class="text-muted">{{ __('common.total') }}</span>
                     <div class="fs-4 fw-bold" id="cart-total-big">$0.00</div>
                 </div>
                 <button class="btn btn-success btn-lg" id="place-order-btn" type="button">
-                    <i class="bi bi-check2-circle me-1"></i>Place order
+                    <i class="bi bi-check2-circle me-1"></i>{{ __('public-menu.place_order') }}
                 </button>
             </div>
         </div>

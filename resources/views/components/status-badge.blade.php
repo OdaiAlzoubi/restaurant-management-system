@@ -12,7 +12,9 @@
         'occupied' => 'text-bg-warning',
         default => 'text-bg-light',
     };
-    $label ??= ucfirst(str_replace('_', ' ', (string) $status));
+    $label ??= \Illuminate\Support\Facades\Lang::has('status.'.$status)
+        ? __('status.'.$status)
+        : ucfirst(str_replace('_', ' ', (string) $status));
 @endphp
 
 <span class="badge {{ $classes }}">{{ $label }}</span>

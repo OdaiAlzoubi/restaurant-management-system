@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'New Staff')
+@section('title', __('users.new_title'))
 
 @section('content')
-    <h1 class="h3 mb-4">Create Staff Account</h1>
+    <h1 class="h3 mb-4">{{ __('users.create_heading') }}</h1>
 
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -12,7 +12,7 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('common.close') }}"></button>
         </div>
     @endif
 
@@ -23,7 +23,7 @@
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label for="name" class="form-label">Full name</label>
+                        <label for="name" class="form-label">{{ __('users.full_name') }}</label>
                         <input id="name" type="text" class="form-control @error('name') is-invalid @enderror"
                                name="name" value="{{ old('name') }}" required>
                         @error('name')
@@ -32,7 +32,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="email" class="form-label">Email</label>
+                        <label for="email" class="form-label">{{ __('common.email') }}</label>
                         <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
                                name="email" value="{{ old('email') }}" required>
                         @error('email')
@@ -41,7 +41,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="phone" class="form-label">Phone</label>
+                        <label for="phone" class="form-label">{{ __('common.phone') }}</label>
                         <input id="phone" type="text" class="form-control @error('phone') is-invalid @enderror"
                                name="phone" value="{{ old('phone') }}">
                         @error('phone')
@@ -50,7 +50,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="role" class="form-label">Role</label>
+                        <label for="role" class="form-label">{{ __('users.role') }}</label>
                         <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
                             @foreach ($roles as $value => $label)
                                 <option value="{{ $value }}" @selected(old('role', 'waiter') === $value)>{{ $label }}</option>
@@ -62,7 +62,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="password" class="form-label">Password</label>
+                        <label for="password" class="form-label">{{ __('common.password') }}</label>
                         <input id="password" type="password" class="form-control @error('password') is-invalid @enderror"
                                name="password" required autocomplete="new-password">
                         @error('password')
@@ -71,16 +71,16 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="password_confirmation" class="form-label">Confirm password</label>
+                        <label for="password_confirmation" class="form-label">{{ __('common.confirm_password') }}</label>
                         <input id="password_confirmation" type="password" class="form-control"
                                name="password_confirmation" required autocomplete="new-password">
                     </div>
                 </div>
 
                 <div class="mt-4 d-flex justify-content-end gap-2">
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">{{ __('common.cancel') }}</a>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-person-plus me-1"></i>Create User
+                        <i class="bi bi-person-plus me-1"></i>{{ __('users.create_user') }}
                     </button>
                 </div>
             </form>

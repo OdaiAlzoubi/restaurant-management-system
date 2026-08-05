@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('Order :number', ['number' => $order->order_number]))
+@section('title', __('orders.title', ['number' => $order->order_number]))
 
 @section('content')
     <div class="container py-5" style="max-width: 640px">
@@ -35,12 +35,12 @@
                 </div>
 
                 <div class="d-flex justify-content-between fw-bold mt-3">
-                    <span>Total</span>
+                    <span>{{ __('common.total') }}</span>
                     <span id="order-total">${{ number_format((float) $order->total_amount, 2) }}</span>
                 </div>
 
                 <a href="{{ route('public.menu') }}" class="btn btn-outline-primary mt-4 w-100">
-                    <i class="bi bi-plus-circle me-1"></i>Order more
+                    <i class="bi bi-plus-circle me-1"></i>{{ __('orders.order_more') }}
                 </a>
             </div>
         </div>

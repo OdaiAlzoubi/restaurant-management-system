@@ -1,4 +1,19 @@
 {
+  "_bootstrap-CBg-kT3m.css": {
+    "file": "assets/bootstrap-CBg-kT3m.css",
+    "src": "_bootstrap-CBg-kT3m.css"
+  },
+  "_bootstrap.esm-Dwh2LT6u.js": {
+    "file": "assets/bootstrap.esm-Dwh2LT6u.js",
+    "name": "bootstrap.esm",
+    "css": [
+      "assets/bootstrap-CBg-kT3m.css"
+    ],
+    "assets": [
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
   "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff": {
     "file": "assets/bootstrap-icons-BeopsB42.woff",
     "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff"
@@ -8,7 +23,7 @@
     "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-x1XGuNl0.css",
+    "file": "assets/app-BruPCpPp.css",
     "name": "app",
     "names": [
       "app.css"
@@ -16,17 +31,30 @@
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/js/app-rtl.js": {
+    "file": "assets/app-rtl-CKl2YvzI.js",
+    "name": "app-rtl",
+    "src": "resources/js/app-rtl.js",
+    "isEntry": true,
+    "imports": [
+      "_bootstrap.esm-Dwh2LT6u.js"
+    ],
+    "css": [
+      "assets/app-rtl-B65rdrCs.css",
+      "assets/app-BruPCpPp.css"
+    ]
+  },
   "resources/js/app.js": {
-    "file": "assets/app-2Qjvh2MT.js",
+    "file": "assets/app-JE5I5O5K.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
-    "css": [
-      "assets/app-BY8NMNlz.css"
+    "imports": [
+      "_bootstrap.esm-Dwh2LT6u.js"
     ],
-    "assets": [
-      "assets/bootstrap-icons-mSm7cUeB.woff2",
-      "assets/bootstrap-icons-BeopsB42.woff"
+    "css": [
+      "assets/app-CqLr8KVv.css",
+      "assets/app-BruPCpPp.css"
     ]
   }
 }

@@ -1,11 +1,11 @@
 @extends('layouts.guest')
 
-@section('title', 'Forgot Password')
+@section('title', __('auth.forgot_password_title'))
 
 @section('content')
-    <h2 class="h5 text-center mb-3">Reset your password</h2>
+    <h2 class="h5 text-center mb-3">{{ __('auth.forgot_heading') }}</h2>
     <p class="text-muted small mb-3">
-        Enter your email address and we will send you a password reset link.
+        {{ __('auth.forgot_intro') }}
     </p>
 
     @if ($errors->any())
@@ -15,7 +15,7 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('common.close') }}"></button>
         </div>
     @endif
 
@@ -23,7 +23,7 @@
         @csrf
 
         <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
+            <label for="email" class="form-label">{{ __('common.email') }}</label>
             <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
                    name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
             @error('email')
@@ -31,10 +31,10 @@
             @enderror
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">Send reset link</button>
+        <button type="submit" class="btn btn-primary w-100">{{ __('auth.send_reset_link') }}</button>
 
         <div class="text-center mt-3">
-            <a href="{{ route('login') }}" class="small">Back to sign in</a>
+            <a href="{{ route('login') }}" class="small">{{ __('auth.back_to_sign_in') }}</a>
         </div>
     </form>
 @endsection

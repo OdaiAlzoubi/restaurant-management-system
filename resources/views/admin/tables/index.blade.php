@@ -1,20 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Tables — ' . $branch->name)
+@section('title', __('tables.title', ['branch' => $branch->name]))
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0">Tables — {{ $branch->name }}</h1>
+            <h1 class="h3 mb-0">{{ __('tables.title', ['branch' => $branch->name]) }}</h1>
             <p class="text-muted mb-0">{{ $branch->address ?? '' }}</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.branches.index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left me-1"></i>Branches
+                <i class="bi bi-arrow-left me-1"></i>{{ __('tables.back_to_branches') }}
             </a>
             @can('create', \App\Domains\Restaurant\Models\DiningTable::class)
                 <a href="{{ route('admin.tables.create', $branch) }}" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-1"></i>New Table
+                    <i class="bi bi-plus-lg me-1"></i>{{ __('tables.new') }}
                 </a>
             @endcan
         </div>
@@ -26,11 +26,11 @@
                 <thead class="table-dark">
                     <tr>
                         <th>#</th>
-                        <th>Table No.</th>
-                        <th>Seats</th>
-                        <th>Status</th>
-                        <th>QR Code</th>
-                        <th class="text-end">Actions</th>
+                        <th>{{ __('tables.table_no') }}</th>
+                        <th>{{ __('tables.seats') }}</th>
+                        <th>{{ __('common.status') }}</th>
+                        <th>{{ __('tables.qr_code') }}</th>
+                        <th class="text-end">{{ __('common.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,7 +45,7 @@
                             <td>
                                 @if ($table->qr_image_path)
                                     <a href="{{ route('admin.tables.qr', $table) }}" class="btn btn-sm btn-outline-success">
-                                        <i class="bi bi-qr-code me-1"></i>Download
+                                        <i class="bi bi-qr-code me-1"></i>{{ __('common.download') }}
                                     </a>
                                 @else
                                     <span class="text-muted">—</span>
@@ -56,7 +56,7 @@
                                     <form method="POST" action="{{ route('admin.tables.regenerate-qr', $table) }}" class="d-inline">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-outline-warning"
-                                                onclick="return confirm('Regenerate the QR code for this table? The printed code will stop working.')">
+                                                onclick="return confirm(@js(__('tables.confirm_regenerate')));">
                                             <i class="bi bi-arrow-repeat"></i>
                                         </button>
                                     </form>
@@ -66,7 +66,7 @@
                                         <form method="POST" action="{{ route('admin.tables.deactivate', $table) }}" class="d-inline">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    onclick="return confirm('Deactivate this table?')">
+                                                    onclick="return confirm(@js(__('tables.confirm_deactivate')));">
                                                 <i class="bi bi-x-circle"></i>
                                             </button>
                                         </form>
@@ -76,7 +76,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">No tables in this branch yet.</td>
+                            <td colspan="6" class="text-center text-muted py-4">{{ __('tables.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -1,20 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Branches')
+@section('title', __('branches.title'))
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Branches</h1>
+        <h1 class="h3 mb-0">{{ __('branches.title') }}</h1>
         @can('create', \App\Domains\Restaurant\Models\Branch::class)
             <a href="{{ route('admin.branches.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i>New Branch
+                <i class="bi bi-plus-lg me-1"></i>{{ __('branches.new') }}
             </a>
         @endcan
     </div>
 
     @if ($restaurant)
         <p class="text-muted mb-4">
-            Restaurant: <strong>{{ $restaurant->name }}</strong>
+            {{ __('branches.restaurant') }} <strong>{{ $restaurant->name }}</strong>
         </p>
     @endif
 
@@ -24,13 +24,13 @@
                 <thead class="table-dark">
                     <tr>
                         <th>#</th>
-                        <th>Name</th>
-                        <th>Address</th>
-                        <th>Phone</th>
-                        <th>Timezone</th>
-                        <th>Tables</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
+                        <th>{{ __('common.name') }}</th>
+                        <th>{{ __('common.address') }}</th>
+                        <th>{{ __('common.phone') }}</th>
+                        <th>{{ __('branches.timezone') }}</th>
+                        <th>{{ __('branches.tables') }}</th>
+                        <th>{{ __('common.status') }}</th>
+                        <th class="text-end">{{ __('common.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,7 +46,7 @@
                             <td>{{ $branch->tables_count }}</td>
                             <td>
                                 <x-status-badge :status="$branch->is_active ? 'active' : 'inactive'"
-                                    :label="$branch->is_active ? 'Active' : 'Inactive'" />
+                                    :label="$branch->is_active ? __('status.active') : __('status.inactive')" />
                             </td>
                             <td class="text-end">
                                 @can('update', $branch)
@@ -63,7 +63,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">No branches found.</td>
+                            <td colspan="8" class="text-center text-muted py-4">{{ __('branches.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

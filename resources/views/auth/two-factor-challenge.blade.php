@@ -1,11 +1,11 @@
 @extends('layouts.guest')
 
-@section('title', 'Two Factor Challenge')
+@section('title', __('auth.two_factor_title'))
 
 @section('content')
-    <h2 class="h5 text-center mb-3">Two factor authentication</h2>
+    <h2 class="h5 text-center mb-3">{{ __('auth.two_factor_heading') }}</h2>
     <p class="text-muted small mb-3">
-        Enter the code from your authenticator app, or use one of your recovery codes.
+        {{ __('auth.two_factor_intro') }}
     </p>
 
     @if ($errors->any())
@@ -15,7 +15,7 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('common.close') }}"></button>
         </div>
     @endif
 
@@ -23,7 +23,7 @@
         @csrf
 
         <div class="mb-3">
-            <label for="code" class="form-label">Authentication code</label>
+            <label for="code" class="form-label">{{ __('auth.authentication_code') }}</label>
             <input id="code" type="text" class="form-control @error('code') is-invalid @enderror"
                    name="code" inputmode="numeric" autofocus autocomplete="one-time-code">
             @error('code')
@@ -31,10 +31,10 @@
             @enderror
         </div>
 
-        <p class="small text-muted text-center my-2">— or —</p>
+        <p class="small text-muted text-center my-2">{{ __('auth.or') }}</p>
 
         <div class="mb-3">
-            <label for="recovery_code" class="form-label">Recovery code</label>
+            <label for="recovery_code" class="form-label">{{ __('auth.recovery_code') }}</label>
             <input id="recovery_code" type="text" class="form-control @error('recovery_code') is-invalid @enderror"
                    name="recovery_code" autocomplete="one-time-code">
             @error('recovery_code')
@@ -44,9 +44,9 @@
 
         <div class="form-check mb-3">
             <input id="remember" type="checkbox" class="form-check-input" name="remember">
-            <label for="remember" class="form-check-label">Remember me</label>
+            <label for="remember" class="form-check-label">{{ __('auth.remember_me') }}</label>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">Confirm</button>
+        <button type="submit" class="btn btn-primary w-100">{{ __('auth.confirm') }}</button>
     </form>
 @endsection

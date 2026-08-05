@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Staff Users')
+@section('title', __('users.title'))
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Staff Users</h1>
+        <h1 class="h3 mb-0">{{ __('users.title') }}</h1>
         @can('create', \App\Shared\Models\User::class)
             <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
-                <i class="bi bi-person-plus me-1"></i>New Staff
+                <i class="bi bi-person-plus me-1"></i>{{ __('users.new') }}
             </a>
         @endcan
     </div>
@@ -18,12 +18,12 @@
                 <thead class="table-dark">
                     <tr>
                         <th>#</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
+                        <th>{{ __('common.name') }}</th>
+                        <th>{{ __('common.email') }}</th>
+                        <th>{{ __('common.phone') }}</th>
+                        <th>{{ __('users.role') }}</th>
+                        <th>{{ __('common.status') }}</th>
+                        <th class="text-end">{{ __('common.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -38,12 +38,12 @@
                                     <span class="badge bg-info text-dark">{{ $role->name }}</span>
                                 @endforeach
                                 @if ($user->roles->isEmpty())
-                                    <span class="badge bg-secondary">no role</span>
+                                    <span class="badge bg-secondary">{{ __('users.no_role') }}</span>
                                 @endif
                             </td>
                             <td>
                                 <span class="badge {{ $user->is_active ? 'bg-success' : 'bg-danger' }}">
-                                    {{ $user->is_active ? 'Active' : 'Inactive' }}
+                                    {{ $user->is_active ? __('common.active') : __('common.inactive') }}
                                 </span>
                             </td>
                             <td class="text-end">
@@ -56,7 +56,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">No staff users found.</td>
+                            <td colspan="7" class="text-center text-muted py-4">{{ __('users.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

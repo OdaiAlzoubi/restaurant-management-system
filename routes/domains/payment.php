@@ -10,11 +10,17 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['web', 'auth'])->group(function () {
-    Route::prefix('cashier')->name('cashier.')->group(function () {
-        Route::get('/payments', [CashierPaymentController::class, 'index'])->name('payment.index');
-        Route::post('/orders/{order}/pay', [CashierPaymentController::class, 'store'])->name('orders.pay');
-    });
+Route::middleware('web')->group(function () {
+    Route::group([
+        'prefix' => localized_prefix(),
+    ], function () {
+        Route::middleware(['auth', 'localizationRedirect', 'localeSessionRedirect'])->group(function () {
+            Route::prefix('cashier')->name('cashier.')->group(function () {
+                Route::get('/payments', [CashierPaymentController::class, 'index'])->name('payment.index');
+                Route::post('/orders/{order}/pay', [CashierPaymentController::class, 'store'])->name('orders.pay');
+            });
 
-    Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('cashier.invoice.show');
+            Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('cashier.invoice.show');
+        });
+    });
 });
