@@ -29,4 +29,21 @@ class HomeRouteResolver
             ? self::FALLBACK_HOME
             : (self::ROLE_HOMES[$role] ?? self::FALLBACK_HOME));
     }
+
+    /**
+     * Resolve the role home URL for the user's effective locale, so post-login
+     * redirects land on the session/user language even when the login route
+     * itself carries no locale prefix.
+     */
+    public static function resolveLocalized(?User $user): string
+    {
+        $localization = app('laravellocalization');
+        $locale = session('locale');
+
+        if (! is_string($locale) || ! $localization->checkLocaleInSupportedLocales($locale)) {
+            $locale = $localization->getCurrentLocale();
+        }
+
+        return $localization->getLocalizedURL($locale, self::resolve($user));
+    }
 }

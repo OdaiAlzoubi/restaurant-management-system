@@ -1,21 +1,25 @@
 @props([
-    'locales' => ['en' => 'English', 'ar' => 'العربية'],
     'class' => null,
 ])
 
 @php
-    $current = app()->getLocale();
+    $localization = app('laravellocalization');
+    $supported = $localization->getSupportedLocales();
+    $current = $localization->getCurrentLocale();
     $target = $current === 'ar' ? 'en' : 'ar';
-    $targetLabel = $locales[$target] ?? ucfirst($target);
+
+    if (! isset($supported[$target])) {
+        $target = array_key_first($supported);
+    }
 
     $query = request()->query();
     unset($query['lang']);
 
     $currentUrl = url()->current();
-    $isLocalized = in_array(request()->segment(1), array_keys(config('laravellocalization.supportedLocales')), true);
+    $isLocalized = in_array(request()->segment(1), array_keys($supported), true);
 
     if ($isLocalized) {
-        $targetUrl = \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getLocalizedURL($target, $currentUrl, [], true);
+        $targetUrl = $localization->getLocalizedURL($target, $currentUrl, [], true);
         if ($query) {
             $targetUrl .= (str_contains($targetUrl, '?') ? '&' : '?') . http_build_query($query);
         }
@@ -26,5 +30,5 @@
 @endphp
 
 <a href="{{ $targetUrl }}" class="btn btn-outline-secondary btn-sm {{ $class }}" rel="alternate" hreflang="{{ $target }}">
-    <i class="bi bi-translate me-1"></i>{{ $targetLabel }}
+    <i class="bi bi-translate me-1"></i>{{ strtoupper($target) }}
 </a>

@@ -12,6 +12,6 @@ class RoleAwareTwoFactorLoginResponse implements TwoFactorLoginResponseContract
     {
         return $request->wantsJson()
             ? new JsonResponse('', 204)
-            : redirect(HomeRouteResolver::resolve($request->user()));
+            : redirect(HomeRouteResolver::resolveLocalized($request->user()));
     }
 }
