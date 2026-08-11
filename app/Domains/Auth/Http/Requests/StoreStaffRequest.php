@@ -26,6 +26,8 @@ class StoreStaffRequest extends FormRequest
             'password' => [...PasswordStrengthRules::rule(), 'confirmed'],
             'password_confirmation' => ['required', 'string', 'same:password'],
             'role' => ['required', 'string', Rule::in(RoleHierarchy::ROLES)],
+            'restaurant_id' => ['nullable', 'exists:restaurants,id'],
+            'branch_id' => ['nullable', 'exists:branches,id'],
         ];
     }
 }

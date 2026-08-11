@@ -21,6 +21,8 @@ class UpdateStaffRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($target->id)],
             'phone' => ['nullable', 'string', 'max:30'],
             'locale' => ['required', 'string', Rule::in(['en', 'ar'])],
+            'restaurant_id' => ['nullable', 'exists:restaurants,id'],
+            'branch_id' => ['nullable', 'exists:branches,id'],
         ];
     }
 }
