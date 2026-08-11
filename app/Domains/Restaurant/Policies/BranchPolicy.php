@@ -9,21 +9,27 @@ class BranchPolicy
 {
     public function viewAny(User $actor): bool
     {
-        return $actor->hasPermissionTo('manage-branches');
+        return $actor->can('manage-branches');
+    }
+
+    public function view(User $actor, Branch $branch): bool
+    {
+        return $actor->can('manage-branches')
+            && $actor->restaurant_id === $branch->restaurant_id;
     }
 
     public function create(User $actor): bool
     {
-        return $actor->hasPermissionTo('manage-branches');
+        return $actor->can('manage-branches');
     }
 
     public function update(User $actor, Branch $branch): bool
     {
-        return $actor->hasPermissionTo('manage-branches');
+        return $this->view($actor, $branch);
     }
 
-    public function delete(User $actor, Branch $branch): bool
+    public function updateStatus(User $actor, Branch $branch): bool
     {
-        return $actor->hasPermissionTo('manage-branches');
+        return $this->view($actor, $branch);
     }
 }

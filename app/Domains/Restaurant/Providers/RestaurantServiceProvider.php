@@ -6,7 +6,9 @@ use App\Domains\Restaurant\Events\TableQrRegenerated;
 use App\Domains\Restaurant\Listeners\LogTableQrAuditListener;
 use App\Domains\Restaurant\Models\Branch;
 use App\Domains\Restaurant\Models\DiningTable;
+use App\Domains\Restaurant\Models\Restaurant;
 use App\Domains\Restaurant\Policies\BranchPolicy;
+use App\Domains\Restaurant\Policies\RestaurantPolicy;
 use App\Domains\Restaurant\Policies\TablePolicy;
 use App\Domains\Restaurant\Repositories\BranchRepositoryInterface;
 use App\Domains\Restaurant\Repositories\EloquentBranchRepository;
@@ -31,6 +33,7 @@ class RestaurantServiceProvider extends ServiceProvider
     {
         Gate::policy(Branch::class, BranchPolicy::class);
         Gate::policy(DiningTable::class, TablePolicy::class);
+        Gate::policy(Restaurant::class, RestaurantPolicy::class);
 
         Event::listen(TableQrRegenerated::class, LogTableQrAuditListener::class);
 
