@@ -4,35 +4,26 @@ namespace App\Domains\Restaurant\Actions;
 
 use App\Domains\Restaurant\Events\TableQrRegenerated;
 use App\Domains\Restaurant\Models\DiningTable;
-use App\Domains\Restaurant\Repositories\TableRepositoryInterface;
-use App\Domains\Restaurant\Services\QrCodeGeneratorService;
+use App\Domains\Restaurant\Services\TableQrTokenGenerator;
+use App\Shared\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class RegenerateTableQrAction
 {
-    public function __construct(
-        private TableRepositoryInterface $tables,
-        private QrCodeGeneratorService $qrGenerator,
-    ) {}
-
-    public function regenerate(DiningTable $table): string
+    public function regenerate(DiningTable $table, ?User $actor = null): string
     {
-        do {
-            $token = Str::random(48);
-        } while ($this->tables->existsQrToken($token));
+        $previousTokenHash = hash('sha256', $table->qr_token);
 
-        $newPath = $this->qrGenerator->generate(new DiningTable(['qr_token' => $token]));
-        $oldPath = $table->qr_image_path;
+        $token = (new TableQrTokenGenerator)->generateUnique(function (string $token) use ($table): void {
+            $table->forceFill(['qr_token' => $token, 'qr_image_path' => null])->save();
+        });
 
-        $this->tables->update($table, ['qr_token' => $token, 'qr_image_path' => $newPath]);
-
-        if ($oldPath) {
-            Storage::disk('public')->delete($oldPath);
-        }
-
-        Event::dispatch(new TableQrRegenerated($table->refresh()));
+        Event::dispatch(new TableQrRegenerated(
+            $table->fresh() ?? $table,
+            $actor ?? Auth::user(),
+            $previousTokenHash,
+        ));
 
         return $token;
     }

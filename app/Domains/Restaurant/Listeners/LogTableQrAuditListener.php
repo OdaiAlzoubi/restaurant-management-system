@@ -15,7 +15,12 @@ class LogTableQrAuditListener
             'table.qr_regenerated',
             $event->table,
             null,
-            ['branch_id' => $event->table->branch_id, 'label' => $event->table->label],
+            [
+                'branch_id' => $event->table->branch_id,
+                'label' => $event->table->label,
+                'previous_token_hash' => $event->previousTokenHash,
+            ],
+            $event->actor,
         );
     }
 }

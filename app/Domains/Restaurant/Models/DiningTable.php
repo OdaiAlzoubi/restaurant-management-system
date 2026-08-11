@@ -20,8 +20,6 @@ class DiningTable extends Model
         'restaurant_id',
         'branch_id',
         'table_number',
-        'qr_token',
-        'qr_image_path',
         'seats_count',
         'status',
         'status_reason',

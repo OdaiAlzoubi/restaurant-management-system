@@ -4,9 +4,8 @@ namespace Database\Seeders;
 
 use App\Domains\Restaurant\Models\DiningTable;
 use App\Domains\Restaurant\Models\Restaurant;
-use App\Domains\Restaurant\Services\QrCodeGeneratorService;
+use App\Domains\Restaurant\Services\TableQrTokenGenerator;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class DemoRestaurantSeeder extends Seeder
 {
@@ -38,23 +37,19 @@ class DemoRestaurantSeeder extends Seeder
             return;
         }
 
-        $qr = app(QrCodeGeneratorService::class);
+        $generator = new TableQrTokenGenerator;
 
         foreach ([4, 2, 4, 2, 4, 2, 4, 2] as $index => $seats) {
-            $token = Str::random(48);
             $table = new DiningTable([
-                'table_number' => (string) ($index + 1),
-                'qr_token' => $token,
-            ]);
-
-            $branch->tables()->create([
                 'restaurant_id' => $restaurant->id,
                 'table_number' => (string) ($index + 1),
-                'qr_token' => $token,
-                'qr_image_path' => $qr->generate($table),
                 'seats_count' => $seats,
                 'status' => 'available',
             ]);
+
+            $table->forceFill(['qr_token' => $generator->generate()]);
+
+            $branch->tables()->save($table);
         }
     }
 }

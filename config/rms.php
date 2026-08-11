@@ -14,4 +14,10 @@ return [
 
     'audit_log_model' => AuditLog::class,
 
+    'qr' => [
+        'public_route_prefix' => 'qr',
+        'token_length' => 48,
+        'format' => 'png',
+    ],
+
 ];
