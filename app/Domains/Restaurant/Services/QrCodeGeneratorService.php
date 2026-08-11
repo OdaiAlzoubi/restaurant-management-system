@@ -23,7 +23,7 @@ class QrCodeGeneratorService
         $path = 'qr/'.$table->qr_token.'.png';
 
         $qrCode = new QrCode($url, new Encoding('UTF-8'), ErrorCorrectionLevel::High, self::SIZE, self::MARGIN);
-        $result = (new PngWriter())->write($qrCode);
+        $result = (new PngWriter)->write($qrCode);
 
         Storage::disk(self::DISK)->makeDirectory('qr');
         Storage::disk(self::DISK)->put($path, $result->getString());

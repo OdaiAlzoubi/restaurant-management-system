@@ -16,8 +16,7 @@ class PlaceOrderDTO extends BaseDTO
         public readonly PlacedBy $placedBy = PlacedBy::Customer,
         public readonly ?int $waiterId = null,
         public readonly ?string $notes = null,
-    ) {
-    }
+    ) {}
 
     public function toArray(): array
     {

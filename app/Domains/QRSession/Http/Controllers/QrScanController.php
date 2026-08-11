@@ -11,9 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class QrScanController extends Controller
 {
-    public function __construct(private QrSessionService $sessions)
-    {
-    }
+    public function __construct(private QrSessionService $sessions) {}
 
     public function scan(string $qrToken): Response
     {

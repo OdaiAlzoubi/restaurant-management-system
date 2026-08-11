@@ -12,9 +12,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SalesReportController extends Controller
 {
-    public function __construct(private SalesReportService $sales)
-    {
-    }
+    public function __construct(private SalesReportService $sales) {}
 
     public function index(Request $request)
     {

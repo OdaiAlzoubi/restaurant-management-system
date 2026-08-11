@@ -7,9 +7,7 @@ use App\Shared\Services\AuditLogService;
 
 class LogStaffAuditListener
 {
-    public function __construct(private AuditLogService $auditLogService)
-    {
-    }
+    public function __construct(private AuditLogService $auditLogService) {}
 
     public function handle(StaffAccountCreated $event): void
     {
@@ -18,6 +16,7 @@ class LogStaffAuditListener
             $event->user,
             null,
             ['name' => $event->user->name, 'email' => $event->user->email, 'role' => $event->user->getRoleNames()->first()],
+            $event->actor,
         );
     }
 }

@@ -116,7 +116,7 @@ it('rejects an invalid password', function () {
 
 it('rejects login for an inactive user', function () {
     $user = rmsUser('waiter');
-    $user->update(['is_active' => false]);
+    $user->forceFill(['is_active' => false])->save();
 
     $this->post('/login', [
         'email' => $user->email,
@@ -241,7 +241,8 @@ it('prevents an admin from granting a role above their own', function () {
     $admin = rmsUser('admin');
     $target = rmsUser('waiter');
 
-    $this->actingAs($admin)
+    $this->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->actingAs($admin)
         ->put(route('admin.users.role.update', $target), ['role' => 'super_admin'])
         ->assertForbidden();
 
@@ -252,7 +253,8 @@ it('lets super_admin grant the admin role', function () {
     $super = rmsUser('super_admin');
     $target = rmsUser('waiter');
 
-    $this->actingAs($super)
+    $this->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->actingAs($super)
         ->put(route('admin.users.role.update', $target), ['role' => 'admin'])
         ->assertRedirect(route('admin.users.index'));
 
@@ -262,7 +264,8 @@ it('lets super_admin grant the admin role', function () {
 it('does not allow a user to deactivate themselves', function () {
     $admin = rmsUser('admin');
 
-    $this->actingAs($admin)
+    $this->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->actingAs($admin)
         ->post(route('admin.users.deactivate', $admin))
         ->assertForbidden();
 

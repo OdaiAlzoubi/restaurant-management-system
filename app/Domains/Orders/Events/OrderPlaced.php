@@ -13,8 +13,7 @@ class OrderPlaced
     public function __construct(
         public Order $order,
         public string $changedByType = 'customer',
-    ) {
-    }
+    ) {}
 
     public function toStatus(): OrderStatus
     {

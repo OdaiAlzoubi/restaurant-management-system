@@ -6,7 +6,7 @@ use App\Shared\Exceptions\InvalidStateTransitionException;
 
 function stateMachine(): OrderStateMachine
 {
-    return new OrderStateMachine();
+    return new OrderStateMachine;
 }
 
 it('allows the happy path from pending to completed', function () {

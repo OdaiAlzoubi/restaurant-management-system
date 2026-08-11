@@ -14,7 +14,7 @@ Route::middleware('web')->group(function () {
     Route::group([
         'prefix' => localized_prefix(),
     ], function () {
-        Route::middleware(['auth', 'localizationRedirect', 'localeSessionRedirect'])->group(function () {
+        Route::middleware(['auth', 'ensure.user.is.active', 'ensure.password.changed', 'localizationRedirect', 'localeSessionRedirect'])->group(function () {
             Route::prefix('cashier')->name('cashier.')->group(function () {
                 Route::get('/payments', [CashierPaymentController::class, 'index'])->name('payment.index');
                 Route::post('/orders/{order}/pay', [CashierPaymentController::class, 'store'])->name('orders.pay');

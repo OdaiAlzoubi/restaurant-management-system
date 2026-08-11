@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateBranchAction
 {
-    public function __construct(private BranchRepositoryInterface $branches)
-    {
-    }
+    public function __construct(private BranchRepositoryInterface $branches) {}
 
     public function create(array $data, Restaurant $restaurant): Branch
     {

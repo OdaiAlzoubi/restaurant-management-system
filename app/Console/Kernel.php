@@ -38,4 +38,9 @@ class Kernel extends ConsoleKernel
     {
         parent::__construct($app, $events);
     }
+
+    protected function commands(): void
+    {
+        $this->load($this->app->path('Console/Commands'));
+    }
 }

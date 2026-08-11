@@ -56,7 +56,7 @@ class MediaStorageService
             throw new RuntimeException('Uploaded file is not readable.');
         }
 
-        $manager = new ImageManager(new Driver());
+        $manager = new ImageManager(new Driver);
         $image = $manager->decodePath($temp);
 
         if (! Storage::disk(self::DISK)->put($path, (string) $image->encodeUsingFileExtension($extension, quality: 90))) {

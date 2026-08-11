@@ -2,7 +2,6 @@
 
 namespace App\Domains\Menu\Http\Requests;
 
-use App\Domains\Menu\Models\MenuCategory;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCategoryRequest extends FormRequest

@@ -15,8 +15,7 @@ class RegenerateTableQrAction
     public function __construct(
         private TableRepositoryInterface $tables,
         private QrCodeGeneratorService $qrGenerator,
-    ) {
-    }
+    ) {}
 
     public function regenerate(DiningTable $table): string
     {

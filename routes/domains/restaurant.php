@@ -16,7 +16,7 @@ Route::middleware('web')->group(function () {
     Route::group([
         'prefix' => localized_prefix(),
     ], function () {
-        Route::middleware(['auth', 'localizationRedirect', 'localeSessionRedirect'])->prefix('admin')->name('admin.')->group(function () {
+        Route::middleware(['auth', 'ensure.user.is.active', 'ensure.password.changed', 'localizationRedirect', 'localeSessionRedirect'])->prefix('admin')->name('admin.')->group(function () {
             Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
             Route::get('/branches/create', [BranchController::class, 'create'])->name('branches.create');
             Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');

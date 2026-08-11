@@ -10,8 +10,7 @@ class MarkOrderPreparingAction
 {
     public function __construct(
         private TransitionOrderStatusAction $transition,
-    ) {
-    }
+    ) {}
 
     public function markPreparing(Order $order, ?User $actor = null): Order
     {

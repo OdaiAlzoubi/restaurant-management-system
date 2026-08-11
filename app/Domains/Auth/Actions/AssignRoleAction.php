@@ -6,13 +6,14 @@ use App\Domains\Auth\Events\UserRoleChanged;
 use App\Domains\Auth\Support\RoleHierarchy;
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Models\User;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 
 class AssignRoleAction
 {
-    public function assign(User $user, string $role, User $actor): void
+    public function assign(User $target, string $role, User $actor): void
     {
-        if ($user->is($actor)) {
+        if ($target->is($actor)) {
             throw new DomainException('You cannot manage your own role.');
         }
 
@@ -24,12 +25,18 @@ class AssignRoleAction
             throw new DomainException("Role [{$role}] does not exist.");
         }
 
-        $oldRole = $user->roles->first()?->name;
+        if (! $this->inSameRestaurant($actor, $target)) {
+            throw new DomainException('You cannot manage users outside your restaurant.');
+        }
 
-        $user->syncRoles($role);
-        $user->refresh();
+        DB::transaction(function () use ($target, $role, $actor) {
+            $oldRole = $target->roles->first()?->name;
 
-        UserRoleChanged::dispatch($user, $oldRole, $role);
+            $target->syncRoles($role);
+            $target->refresh();
+
+            UserRoleChanged::dispatch($target, $oldRole, $role, $actor);
+        });
     }
 
     public function revoke(User $user, User $actor): void
@@ -38,14 +45,29 @@ class AssignRoleAction
             throw new DomainException('You cannot manage your own role.');
         }
 
-        $oldRole = $user->roles->first()?->name;
-
-        if ($oldRole) {
-            $user->removeRole($oldRole);
+        if (! $this->inSameRestaurant($actor, $user)) {
+            throw new DomainException('You cannot manage users outside your restaurant.');
         }
 
-        $user->refresh();
+        DB::transaction(function () use ($user, $actor) {
+            $oldRole = $user->roles->first()?->name;
 
-        UserRoleChanged::dispatch($user, $oldRole, null);
+            if ($oldRole) {
+                $user->removeRole($oldRole);
+            }
+
+            $user->refresh();
+
+            UserRoleChanged::dispatch($user, $oldRole, null, $actor);
+        });
+    }
+
+    private function inSameRestaurant(User $actor, User $target): bool
+    {
+        if ($actor->hasRole('super_admin')) {
+            return true;
+        }
+
+        return $actor->restaurant_id === $target->restaurant_id;
     }
 }

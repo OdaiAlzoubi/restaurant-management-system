@@ -12,8 +12,7 @@ class UpdateMenuItemAction
     public function __construct(
         private MenuItemRepositoryInterface $items,
         private MenuImageService $images,
-    ) {
-    }
+    ) {}
 
     public function update(MenuItem $item, array $data, ?UploadedFile $image = null): MenuItem
     {

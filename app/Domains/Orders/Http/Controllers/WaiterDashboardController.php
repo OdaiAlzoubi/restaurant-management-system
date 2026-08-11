@@ -22,8 +22,7 @@ class WaiterDashboardController extends Controller
         private AddItemsToOrderAction $addItems,
         private ServeOrderAction $serve,
         private MenuAvailabilityService $menu,
-    ) {
-    }
+    ) {}
 
     public function index(): View
     {

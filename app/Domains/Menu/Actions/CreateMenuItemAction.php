@@ -12,8 +12,7 @@ class CreateMenuItemAction
     public function __construct(
         private MenuItemRepositoryInterface $items,
         private MenuImageService $images,
-    ) {
-    }
+    ) {}
 
     public function create(array $data, int $restaurantId, ?UploadedFile $image = null): MenuItem
     {

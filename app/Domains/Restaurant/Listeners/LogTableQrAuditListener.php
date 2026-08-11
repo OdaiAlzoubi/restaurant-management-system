@@ -7,9 +7,7 @@ use App\Shared\Services\AuditLogService;
 
 class LogTableQrAuditListener
 {
-    public function __construct(private AuditLogService $auditLogService)
-    {
-    }
+    public function __construct(private AuditLogService $auditLogService) {}
 
     public function handle(TableQrRegenerated $event): void
     {

@@ -8,9 +8,7 @@ use App\Domains\Payment\Events\PaymentCompleted;
 
 class FinalizeOrderOnPayment
 {
-    public function __construct(private TransitionOrderStatusAction $transition)
-    {
-    }
+    public function __construct(private TransitionOrderStatusAction $transition) {}
 
     public function handle(PaymentCompleted $event): void
     {

@@ -11,6 +11,5 @@ class TableQrRegenerated
 
     public function __construct(
         public readonly DiningTable $table,
-    ) {
-    }
+    ) {}
 }

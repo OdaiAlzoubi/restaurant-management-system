@@ -7,9 +7,7 @@ use App\Domains\Restaurant\Repositories\TableRepositoryInterface;
 
 class DeactivateTableAction
 {
-    public function __construct(private TableRepositoryInterface $tables)
-    {
-    }
+    public function __construct(private TableRepositoryInterface $tables) {}
 
     public function deactivate(DiningTable $table): void
     {

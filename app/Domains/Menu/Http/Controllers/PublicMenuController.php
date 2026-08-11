@@ -8,9 +8,7 @@ use App\Http\Controllers\Controller;
 
 class PublicMenuController extends Controller
 {
-    public function __construct(private MenuAvailabilityService $menu)
-    {
-    }
+    public function __construct(private MenuAvailabilityService $menu) {}
 
     public function index()
     {

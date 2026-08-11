@@ -9,9 +9,7 @@ use Illuminate\Support\Collection;
 
 class MenuAvailabilityService
 {
-    public function __construct(private MenuItemRepositoryInterface $items)
-    {
-    }
+    public function __construct(private MenuItemRepositoryInterface $items) {}
 
     public function isAvailable(MenuItem $item): bool
     {

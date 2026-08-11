@@ -8,9 +8,7 @@ use Illuminate\Http\UploadedFile;
 
 class MenuImageService
 {
-    public function __construct(private MediaStorageService $media)
-    {
-    }
+    public function __construct(private MediaStorageService $media) {}
 
     public function storeImage(?UploadedFile $file): ?string
     {

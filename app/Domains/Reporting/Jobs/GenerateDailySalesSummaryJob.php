@@ -14,9 +14,7 @@ class GenerateDailySalesSummaryJob implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public ?Carbon $forDate = null)
-    {
-    }
+    public function __construct(public ?Carbon $forDate = null) {}
 
     public function handle(): void
     {

@@ -10,8 +10,7 @@ class AcceptOrderAction
 {
     public function __construct(
         private TransitionOrderStatusAction $transition,
-    ) {
-    }
+    ) {}
 
     public function accept(Order $order, ?User $actor = null): Order
     {

@@ -25,6 +25,7 @@ return [
     'qty' => 'الكمية',
     'reference' => 'المرجع',
     'save_changes' => 'حفظ التغييرات',
+    'save' => 'حفظ',
     'service_charge' => 'رسوم الخدمة',
     'settings' => 'الإعدادات',
     'status' => 'الحالة',

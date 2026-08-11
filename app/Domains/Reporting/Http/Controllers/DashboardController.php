@@ -15,8 +15,7 @@ class DashboardController extends Controller
     public function __construct(
         private DashboardMetricsService $metrics,
         private PopularItemsService $popular,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {

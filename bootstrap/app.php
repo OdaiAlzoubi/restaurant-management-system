@@ -1,5 +1,7 @@
 <?php
 
+use App\Domains\Auth\Http\Middleware\EnsurePasswordChanged;
+use App\Domains\Auth\Http\Middleware\EnsureUserIsActive;
 use App\Domains\QrSession\Http\Middleware\EnsureValidQrSession;
 use App\Http\Kernel;
 use App\Http\Middleware\SecurityHeaders;
@@ -13,6 +15,9 @@ use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes;
 use Mcamara\LaravelLocalization\Middleware\LaravelLocalizationViewPath;
 use Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,6 +27,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'qr.session' => EnsureValidQrSession::class,
+            'ensure.user.is.active' => EnsureUserIsActive::class,
+            'ensure.password.changed' => EnsurePasswordChanged::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
             'localize' => LaravelLocalizationRoutes::class,
             'localizationRedirect' => LaravelLocalizationRedirectFilter::class,
             'localeSessionRedirect' => LocaleSessionRedirect::class,

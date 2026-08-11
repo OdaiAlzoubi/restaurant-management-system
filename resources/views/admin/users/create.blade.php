@@ -53,7 +53,9 @@
                         <label for="role" class="form-label">{{ __('users.role') }}</label>
                         <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
                             @foreach ($roles as $value => $label)
-                                <option value="{{ $value }}" @selected(old('role', 'waiter') === $value)>{{ $label }}</option>
+                                @if (\App\Domains\Auth\Support\RoleHierarchy::canAssign(auth()->user(), $value))
+                                    <option value="{{ $value }}" @selected(old('role', 'waiter') === $value)>{{ $label }}</option>
+                                @endif
                             @endforeach
                         </select>
                         @error('role')

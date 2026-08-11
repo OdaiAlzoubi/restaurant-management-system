@@ -12,8 +12,7 @@ class PaymentGatewayFactory
     public function __construct(
         private CashPaymentGateway $cash,
         private ManualCardPaymentGateway $card,
-    ) {
-    }
+    ) {}
 
     public function make(PaymentMethod $method): PaymentGatewayInterface
     {

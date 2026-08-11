@@ -15,8 +15,7 @@ class MarkItemReadyAction
     public function __construct(
         private OrderRepositoryInterface $orders,
         private TransitionOrderStatusAction $transition,
-    ) {
-    }
+    ) {}
 
     public function markReady(OrderItem $item, ?User $actor = null): Order
     {

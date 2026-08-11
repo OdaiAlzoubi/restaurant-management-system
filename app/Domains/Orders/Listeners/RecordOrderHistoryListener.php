@@ -9,9 +9,7 @@ use App\Domains\Orders\Repositories\OrderRepositoryInterface;
 
 class RecordOrderHistoryListener
 {
-    public function __construct(private OrderRepositoryInterface $orders)
-    {
-    }
+    public function __construct(private OrderRepositoryInterface $orders) {}
 
     public function handleOrderPlaced(OrderPlaced $event): void
     {

@@ -8,9 +8,7 @@ use App\Domains\Menu\Repositories\MenuItemRepositoryInterface;
 
 class ToggleItemAvailabilityAction
 {
-    public function __construct(private MenuItemRepositoryInterface $items)
-    {
-    }
+    public function __construct(private MenuItemRepositoryInterface $items) {}
 
     public function toggle(MenuItem $item): MenuItem
     {

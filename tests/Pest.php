@@ -1,5 +1,7 @@
 <?php
 
+use App\Domains\QrSession\Models\QrSession;
+use App\Domains\Restaurant\Models\DiningTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -68,9 +70,9 @@ function something()
 
 function rmsQrSession(): string
 {
-    $table = App\Domains\Restaurant\Models\DiningTable::query()->orderBy('id')->firstOrFail();
+    $table = DiningTable::query()->orderBy('id')->firstOrFail();
 
     return test()->get(route('qr.scan', $table->qr_token))
-        ->getCookie(App\Domains\QrSession\Models\QrSession::SESSION_COOKIE)
+        ->getCookie(QrSession::SESSION_COOKIE)
         ->getValue();
 }

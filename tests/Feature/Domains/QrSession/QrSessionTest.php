@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Domains\QrSession\Actions\CloseQrSessionAction;
 use App\Domains\QrSession\Http\Middleware\EnsureValidQrSession;
@@ -6,10 +6,11 @@ use App\Domains\QrSession\Models\QrSession;
 use App\Domains\Restaurant\Models\DiningTable;
 use Database\Seeders\DemoRestaurantSeeder;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\RateLimiter;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
@@ -95,7 +96,7 @@ it('rejects a session when no token cookie is present', function () {
 
     $response = rmsGatedRequest($table);
 
-    expect($response)->toBeInstanceOf(\Illuminate\Http\RedirectResponse::class)
+    expect($response)->toBeInstanceOf(RedirectResponse::class)
         ->and($response->getTargetUrl())->toEndWith(route('session.expired'));
 });
 
@@ -106,7 +107,7 @@ it('rejects a token minted for another table', function () {
 
     $response = rmsGatedRequest($b, $raw);
 
-    expect($response)->toBeInstanceOf(\Illuminate\Http\RedirectResponse::class)
+    expect($response)->toBeInstanceOf(RedirectResponse::class)
         ->and($response->getTargetUrl())->toEndWith(route('session.expired'));
 });
 
@@ -118,7 +119,7 @@ it('rejects an expired session', function () {
 
     $response = rmsGatedRequest($table, $raw);
 
-    expect($response)->toBeInstanceOf(\Illuminate\Http\RedirectResponse::class)
+    expect($response)->toBeInstanceOf(RedirectResponse::class)
         ->and($response->getTargetUrl())->toEndWith(route('session.expired'));
 });
 
@@ -130,7 +131,7 @@ it('rejects a closed session', function () {
 
     $response = rmsGatedRequest($table, $raw);
 
-    expect($response)->toBeInstanceOf(\Illuminate\Http\RedirectResponse::class)
+    expect($response)->toBeInstanceOf(RedirectResponse::class)
         ->and($response->getTargetUrl())->toEndWith(route('session.expired'))
         ->and(QrSession::first()->status)->toBe('closed');
 });

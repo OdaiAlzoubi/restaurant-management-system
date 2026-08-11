@@ -4,6 +4,7 @@ namespace App\Domains\QrSession\Services;
 
 use App\Domains\QrSession\Actions\StartQrSessionAction;
 use App\Domains\QrSession\Actions\ValidateQrSessionAction;
+use App\Domains\QrSession\Models\QrSession;
 use App\Domains\Restaurant\Models\DiningTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,14 +14,13 @@ class QrSessionService
     public function __construct(
         private StartQrSessionAction $start,
         private ValidateQrSessionAction $validate,
-    ) {
-    }
+    ) {}
 
     /**
      * Resolve a client's session: reuse a valid one or mint a new one.
      * Returns [session, rawToken].
      *
-     * @return array{0: \App\Domains\QrSession\Models\QrSession, 1: string}
+     * @return array{0: QrSession, 1: string}
      */
     public function open(DiningTable $table, ?string $clientToken, ?Request $request = null): array
     {

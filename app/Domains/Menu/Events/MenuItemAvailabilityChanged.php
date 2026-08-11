@@ -9,7 +9,5 @@ class MenuItemAvailabilityChanged
 {
     use Dispatchable;
 
-    public function __construct(public MenuItem $item)
-    {
-    }
+    public function __construct(public MenuItem $item) {}
 }

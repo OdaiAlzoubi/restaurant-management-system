@@ -7,9 +7,7 @@ use App\Domains\Menu\Repositories\MenuCategoryRepositoryInterface;
 
 class CreateMenuCategoryAction
 {
-    public function __construct(private MenuCategoryRepositoryInterface $categories)
-    {
-    }
+    public function __construct(private MenuCategoryRepositoryInterface $categories) {}
 
     public function create(array $data, int $restaurantId): MenuCategory
     {

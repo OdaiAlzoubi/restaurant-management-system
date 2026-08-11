@@ -8,9 +8,7 @@ use App\Shared\Models\User;
 
 class CancelOrderAction
 {
-    public function __construct(private TransitionOrderStatusAction $transitionAction)
-    {
-    }
+    public function __construct(private TransitionOrderStatusAction $transitionAction) {}
 
     /**
      * Cancel from pending/accepted only. Gated by the state machine.

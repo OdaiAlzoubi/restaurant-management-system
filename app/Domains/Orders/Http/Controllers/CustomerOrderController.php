@@ -19,8 +19,7 @@ class CustomerOrderController extends Controller
     public function __construct(
         private PlaceOrderAction $placeAction,
         private ValidateQrSessionAction $validateSession,
-    ) {
-    }
+    ) {}
 
     public function store(PlaceOrderRequest $request)
     {
@@ -93,7 +92,7 @@ class CustomerOrderController extends Controller
         ]);
     }
 
-    private function sessionFromCookie($request): ?\App\Domains\QrSession\Models\QrSession
+    private function sessionFromCookie($request): ?QrSession
     {
         $token = $request->cookie(QrSession::SESSION_COOKIE);
 

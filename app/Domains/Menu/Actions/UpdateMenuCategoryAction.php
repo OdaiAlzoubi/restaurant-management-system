@@ -7,9 +7,7 @@ use App\Domains\Menu\Repositories\MenuCategoryRepositoryInterface;
 
 class UpdateMenuCategoryAction
 {
-    public function __construct(private MenuCategoryRepositoryInterface $categories)
-    {
-    }
+    public function __construct(private MenuCategoryRepositoryInterface $categories) {}
 
     public function update(MenuCategory $category, array $data): MenuCategory
     {

@@ -21,8 +21,7 @@ class AddItemsToOrderAction
         private OrderRepositoryInterface $orders,
         private OrderPricingService $pricing,
         private DatabaseManager $db,
-    ) {
-    }
+    ) {}
 
     /**
      * Waiter/staff path: place or extend an order for a table without a QR session.

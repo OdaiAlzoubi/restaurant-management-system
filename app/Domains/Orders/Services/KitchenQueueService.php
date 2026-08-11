@@ -9,9 +9,7 @@ use Illuminate\Support\Collection;
 
 class KitchenQueueService
 {
-    public function __construct(private OrderRepositoryInterface $orders)
-    {
-    }
+    public function __construct(private OrderRepositoryInterface $orders) {}
 
     /**
      * Active kitchen orders for a restaurant, ordered by urgency:

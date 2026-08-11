@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginAction
 {
-    public function __construct(private UserRepositoryInterface $users)
-    {
-    }
+    public function __construct(private UserRepositoryInterface $users) {}
 
     public function login(string $email, string $password, bool $remember = false): bool
     {

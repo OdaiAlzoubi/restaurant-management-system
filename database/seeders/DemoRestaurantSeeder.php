@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Domains\Restaurant\Models\Branch;
 use App\Domains\Restaurant\Models\DiningTable;
 use App\Domains\Restaurant\Models\Restaurant;
 use App\Domains\Restaurant\Services\QrCodeGeneratorService;

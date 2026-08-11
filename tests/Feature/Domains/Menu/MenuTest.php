@@ -2,6 +2,8 @@
 
 use App\Domains\Menu\Models\MenuCategory;
 use App\Domains\Menu\Models\MenuItem;
+use App\Domains\Menu\Models\MenuItemAddon;
+use App\Domains\QrSession\Models\QrSession;
 use App\Domains\Restaurant\Models\Restaurant;
 use App\Shared\Models\User;
 use Database\Seeders\DemoRestaurantSeeder;
@@ -117,21 +119,21 @@ it('does not expose unavailable items on the public menu', function () {
 
     $unavailable = MenuItem::where('is_available', false)->first();
 
-    $this->withCookie(\App\Domains\QrSession\Models\QrSession::SESSION_COOKIE, rmsQrSession())
+    $this->withCookie(QrSession::SESSION_COOKIE, rmsQrSession())
         ->get(route('public.menu'))
         ->assertOk()
         ->assertDontSee($unavailable->getTranslation('name', 'en'));
 
     foreach (MenuItem::where('is_available', true)->get() as $item) {
-        $this->withCookie(\App\Domains\QrSession\Models\QrSession::SESSION_COOKIE, rmsQrSession())
+        $this->withCookie(QrSession::SESSION_COOKIE, rmsQrSession())
             ->get(route('public.menu'))->assertSee($item->getTranslation('name', 'en'));
     }
 });
 
 it('shows add-on prices on the public menu', function () {
-    $addon = \App\Domains\Menu\Models\MenuItemAddon::first();
+    $addon = MenuItemAddon::first();
 
-    $this->withCookie(\App\Domains\QrSession\Models\QrSession::SESSION_COOKIE, rmsQrSession())
+    $this->withCookie(QrSession::SESSION_COOKIE, rmsQrSession())
         ->get(route('public.menu'))
         ->assertOk()
         ->assertSee($addon->getTranslation('name', 'en'));

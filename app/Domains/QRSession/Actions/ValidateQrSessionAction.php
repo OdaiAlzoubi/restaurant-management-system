@@ -7,9 +7,7 @@ use App\Domains\QrSession\Repositories\QrSessionRepositoryInterface;
 
 class ValidateQrSessionAction
 {
-    public function __construct(private QrSessionRepositoryInterface $sessions)
-    {
-    }
+    public function __construct(private QrSessionRepositoryInterface $sessions) {}
 
     /**
      * Verify a client's raw token maps to an active, non-expired session.

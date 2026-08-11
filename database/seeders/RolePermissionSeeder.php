@@ -12,43 +12,54 @@ use Spatie\Permission\PermissionRegistrar;
 class RolePermissionSeeder extends Seeder
 {
     private const PERMISSIONS = [
+        'view-users',
         'manage-users',
-        'manage-roles',
+        'assign-roles',
+        'view-restaurant',
         'manage-restaurant',
         'manage-branches',
+        'view-tables',
         'manage-tables',
+        'view-menu',
         'manage-menu',
+        'view-orders',
+        'create-orders',
+        'update-orders',
+        'cancel-orders',
+        'record-payment',
         'view-reports',
         'manage-settings',
-        'view-audit-logs',
-        'view-orders',
+    ];
+
+    private const ORPHAN_PERMISSIONS = [
         'update-order-status',
-        'record-payment',
         'view-invoice',
-        'view-tables',
+        'view-audit-logs',
+        'manage-roles',
     ];
 
     private const ROLE_PERMISSIONS = [
-        'super_admin' => self::PERMISSIONS,
-        'admin' => ['manage-users', 'manage-roles', 'manage-restaurant', 'manage-branches', 'manage-tables', 'manage-menu', 'view-reports', 'manage-settings', 'view-audit-logs'],
-        'manager' => ['manage-menu', 'view-reports', 'manage-tables', 'view-orders'],
+        'admin' => ['view-users', 'manage-users', 'assign-roles', 'view-restaurant', 'manage-restaurant', 'manage-branches', 'view-tables', 'manage-tables', 'view-menu', 'manage-menu', 'view-reports', 'manage-settings', 'view-audit-logs'],
+        'manager' => ['view-tables', 'manage-tables', 'view-menu', 'manage-menu', 'view-orders', 'update-orders', 'cancel-orders', 'view-reports', 'update-order-status'],
         'cashier' => ['view-orders', 'record-payment', 'view-invoice'],
-        'waiter' => ['view-orders', 'update-order-status', 'view-tables'],
-        'kitchen_staff' => ['view-orders', 'update-order-status'],
+        'waiter' => ['view-tables', 'view-menu', 'view-orders', 'create-orders', 'update-orders', 'update-order-status'],
+        'kitchen_staff' => ['view-menu', 'view-orders', 'update-orders', 'update-order-status'],
     ];
 
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $permissions = collect(self::PERMISSIONS)->map(
-            fn (string $name) => Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web'])
-        );
+        $permissions = collect(array_merge(self::PERMISSIONS, self::ORPHAN_PERMISSIONS))
+            ->map(fn (string $name) => Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']));
 
         foreach (self::ROLE_PERMISSIONS as $roleName => $permissionNames) {
             $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
             $role->syncPermissions($permissions->whereIn('name', $permissionNames));
         }
+
+        $superAdmin = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        $superAdmin->syncPermissions([]);
 
         $this->createDemoUser(
             email: 'superadmin@rms.test',
@@ -73,15 +84,17 @@ class RolePermissionSeeder extends Seeder
 
     private function createDemoUser(string $email, string $name, string $role): void
     {
-        $user = User::firstOrCreate(
-            ['email' => $email],
-            [
-                'name' => $name,
-                'password' => Hash::make('Password1234!'),
-                'locale' => 'en',
-                'is_active' => true,
-            ]
-        );
+        $user = User::firstOrNew(['email' => $email]);
+
+        if (! $user->exists) {
+            $user->name = $name;
+            $user->locale = 'en';
+        }
+
+        $user->forceFill([
+            'password' => Hash::make('Password1234!'),
+            'is_active' => true,
+        ])->save();
 
         if (! $user->hasRole($role)) {
             $user->assignRole($role);

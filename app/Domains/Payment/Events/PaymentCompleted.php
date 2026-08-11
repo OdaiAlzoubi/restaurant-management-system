@@ -13,6 +13,5 @@ class PaymentCompleted
     public function __construct(
         public readonly Payment $payment,
         public readonly Order $order,
-    ) {
-    }
+    ) {}
 }

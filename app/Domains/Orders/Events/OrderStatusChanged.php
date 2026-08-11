@@ -16,6 +16,5 @@ class OrderStatusChanged
         public OrderStatus $from,
         public OrderStatus $to,
         public ?User $actor = null,
-    ) {
-    }
+    ) {}
 }

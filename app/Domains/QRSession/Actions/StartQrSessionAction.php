@@ -10,9 +10,7 @@ use Illuminate\Support\Str;
 
 class StartQrSessionAction
 {
-    public function __construct(private QrSessionRepositoryInterface $sessions)
-    {
-    }
+    public function __construct(private QrSessionRepositoryInterface $sessions) {}
 
     /**
      * Create a brand-new session for a table, storing the token hashed at

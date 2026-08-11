@@ -15,8 +15,7 @@ class CreateTableAction
     public function __construct(
         private TableRepositoryInterface $tables,
         private QrCodeGeneratorService $qrGenerator,
-    ) {
-    }
+    ) {}
 
     public function create(array $data, Branch $branch): DiningTable
     {

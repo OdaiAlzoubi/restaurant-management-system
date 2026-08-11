@@ -2,7 +2,6 @@
 
 namespace App\Domains\Menu\Http\Requests;
 
-use App\Domains\Menu\Models\MenuItem;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateItemRequest extends FormRequest

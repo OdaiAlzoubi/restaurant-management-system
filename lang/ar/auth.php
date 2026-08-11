@@ -30,5 +30,12 @@ return [
     'authentication_code' => 'رمز المصادقة',
     'recovery_code' => 'رمز الاسترداد',
     'or' => '— أو —',
+    'credentials_failed' => 'بيانات الاعتماد هذه لا تطابق سجلاتنا.',
+    'account_deactivated' => 'تم إلغاء تفعيل حسابك. يرجى التواصل مع المسؤول.',
+    'change_password_title' => 'تغيير كلمة المرور',
+    'change_password_heading' => 'غيّر كلمة المرور الخاصة بك',
+    'current_password' => 'كلمة المرور الحالية',
+    'update_password' => 'تحديث كلمة المرور',
+    'must_change_password_banner' => 'يجب عليك تعيين كلمة مرور جديدة قبل المتابعة.',
 
 ];

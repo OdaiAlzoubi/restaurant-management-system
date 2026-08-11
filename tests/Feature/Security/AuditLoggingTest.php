@@ -12,6 +12,7 @@ use App\Domains\Orders\Models\Order;
 use App\Domains\Payment\Actions\RecordPaymentAction;
 use App\Domains\Payment\DTOs\PaymentDTO;
 use App\Domains\Payment\Enums\PaymentMethod;
+use App\Domains\Payment\Models\Payment;
 use App\Domains\Reporting\Models\AuditLog;
 use App\Domains\Restaurant\Actions\RegenerateTableQrAction;
 use App\Domains\Restaurant\Models\Branch;
@@ -89,7 +90,7 @@ it('audits completed payments', function () {
     $log = AuditLog::where('action', 'payment.completed')->first();
 
     expect($log)->not->toBeNull()
-        ->and($log->auditable_type)->toBe(\App\Domains\Payment\Models\Payment::class)
+        ->and($log->auditable_type)->toBe(Payment::class)
         ->and($log->new_values['method'])->toBe('cash')
         ->and($log->new_values['order_id'])->toBe($order->id);
 });

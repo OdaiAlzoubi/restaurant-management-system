@@ -11,8 +11,7 @@ class CloseQrSessionAction
     public function __construct(
         private QrSessionRepositoryInterface $sessions,
         private QrSessionStateMachine $stateMachine,
-    ) {
-    }
+    ) {}
 
     public function close(QrSession $session): QrSession
     {

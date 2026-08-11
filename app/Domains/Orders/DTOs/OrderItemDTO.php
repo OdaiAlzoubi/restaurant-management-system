@@ -11,8 +11,7 @@ class OrderItemDTO extends BaseDTO
         public readonly int $quantity,
         public readonly ?array $addons = null,
         public readonly ?string $notes = null,
-    ) {
-    }
+    ) {}
 
     public function toArray(): array
     {

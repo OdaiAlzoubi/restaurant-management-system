@@ -10,8 +10,7 @@ class ServeOrderAction
 {
     public function __construct(
         private TransitionOrderStatusAction $transition,
-    ) {
-    }
+    ) {}
 
     public function serve(Order $order, ?User $actor = null): Order
     {

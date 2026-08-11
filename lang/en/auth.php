@@ -41,5 +41,12 @@ return [
     'authentication_code' => 'Authentication code',
     'recovery_code' => 'Recovery code',
     'or' => '— or —',
+    'credentials_failed' => 'These credentials do not match our records.',
+    'account_deactivated' => 'Your account has been deactivated. Contact your administrator.',
+    'change_password_title' => 'Change Password',
+    'change_password_heading' => 'Change your password',
+    'current_password' => 'Current password',
+    'update_password' => 'Update password',
+    'must_change_password_banner' => 'You must set a new password before continuing.',
 
 ];

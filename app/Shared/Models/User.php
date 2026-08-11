@@ -12,15 +12,13 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles, SoftDeletes;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
         'email',
         'phone',
-        'password',
         'locale',
-        'is_active',
         'last_login_at',
         'restaurant_id',
         'branch_id',
@@ -43,6 +41,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'password_changed_at' => 'datetime',
             'is_active' => 'boolean',
         ];
     }

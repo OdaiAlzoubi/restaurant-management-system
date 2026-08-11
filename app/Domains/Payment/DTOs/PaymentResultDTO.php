@@ -12,8 +12,7 @@ class PaymentResultDTO extends BaseDTO
         public readonly string $reference,
         public readonly PaymentStatus $status,
         public readonly string $message,
-    ) {
-    }
+    ) {}
 
     public function toArray(): array
     {

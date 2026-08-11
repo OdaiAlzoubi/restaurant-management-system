@@ -30,8 +30,7 @@ class MenuManagementController extends Controller
         private UpdateMenuItemAction $updateItem,
         private ToggleItemAvailabilityAction $toggleItem,
         private ReorderCategoriesAction $reorderCategories,
-    ) {
-    }
+    ) {}
 
     public function index()
     {

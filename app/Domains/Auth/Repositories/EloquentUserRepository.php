@@ -3,7 +3,8 @@
 namespace App\Domains\Auth\Repositories;
 
 use App\Shared\Models\User;
-use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class EloquentUserRepository implements UserRepositoryInterface
 {
@@ -12,22 +13,30 @@ class EloquentUserRepository implements UserRepositoryInterface
         return User::where('email', $email)->first();
     }
 
-    public function find(int $id): ?User
+    public function paginateForRestaurant(?int $restaurantId, array $filters = []): LengthAwarePaginator
     {
-        return User::find($id);
-    }
-
-    public function activeById(int $id): ?User
-    {
-        return User::where('id', $id)->where('is_active', true)->first();
-    }
-
-    public function paginatedActive(int $perPage = 20): Paginator
-    {
-        return User::where('is_active', true)
+        return User::query()
+            ->when($restaurantId !== null, fn ($q) => $q->where('restaurant_id', $restaurantId))
+            ->when(array_key_exists('is_active', $filters), fn ($q) => $q->where('is_active', (bool) $filters['is_active']))
+            ->when(
+                ! empty($filters['search']),
+                fn ($q) => $q->where(fn ($sub) => $sub
+                    ->where('name', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('email', 'like', '%'.$filters['search'].'%'))
+            )
             ->with('roles')
             ->orderBy('name')
-            ->paginate($perPage);
+            ->paginate(20);
+    }
+
+    public function activeStaff(?int $restaurantId = null): Collection
+    {
+        return User::query()
+            ->when($restaurantId !== null, fn ($q) => $q->where('restaurant_id', $restaurantId))
+            ->where('is_active', true)
+            ->with('roles')
+            ->orderBy('name')
+            ->get();
     }
 
     public function create(array $attributes): User
@@ -40,10 +49,5 @@ class EloquentUserRepository implements UserRepositoryInterface
         $user->fill($attributes)->save();
 
         return $user->fresh();
-    }
-
-    public function count(): int
-    {
-        return User::count();
     }
 }

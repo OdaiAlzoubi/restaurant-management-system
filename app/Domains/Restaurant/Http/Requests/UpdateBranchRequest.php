@@ -2,7 +2,6 @@
 
 namespace App\Domains\Restaurant\Http\Requests;
 
-use App\Domains\Restaurant\Models\Branch;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateBranchRequest extends FormRequest

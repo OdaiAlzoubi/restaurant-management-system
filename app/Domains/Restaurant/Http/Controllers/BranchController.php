@@ -15,8 +15,7 @@ class BranchController extends Controller
     public function __construct(
         private BranchRepositoryInterface $branches,
         private CreateBranchAction $createBranch,
-    ) {
-    }
+    ) {}
 
     public function index()
     {

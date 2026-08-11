@@ -22,8 +22,7 @@ class KitchenBoardController extends Controller
         private AcceptOrderAction $accept,
         private MarkOrderPreparingAction $prepare,
         private MarkItemReadyAction $itemReady,
-    ) {
-    }
+    ) {}
 
     public function index(): View
     {

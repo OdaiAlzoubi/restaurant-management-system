@@ -15,7 +15,7 @@ Route::middleware('web')->group(function () {
     Route::group([
         'prefix' => localized_prefix(),
     ], function () {
-        Route::middleware(['auth', 'localizationRedirect', 'localeSessionRedirect'])->group(function () {
+        Route::middleware(['auth', 'ensure.user.is.active', 'ensure.password.changed', 'localizationRedirect', 'localeSessionRedirect'])->group(function () {
             Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
             Route::prefix('admin')->name('admin.')->group(function () {

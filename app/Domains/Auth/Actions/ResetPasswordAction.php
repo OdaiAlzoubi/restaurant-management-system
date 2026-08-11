@@ -7,9 +7,8 @@ use App\Shared\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
-use Laravel\Fortify\Contracts\UpdatesUserPasswords;
 
-class ResetPasswordAction implements ResetsUserPasswords, UpdatesUserPasswords
+class ResetPasswordAction implements ResetsUserPasswords
 {
     public function reset(User $user, array $input): void
     {
@@ -19,11 +18,7 @@ class ResetPasswordAction implements ResetsUserPasswords, UpdatesUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'password_changed_at' => now(),
         ])->save();
-    }
-
-    public function update(User $user, array $input): void
-    {
-        $this->reset($user, $input);
     }
 }

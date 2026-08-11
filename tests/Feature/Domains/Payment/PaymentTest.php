@@ -3,6 +3,7 @@
 use App\Domains\Menu\Models\MenuItem;
 use App\Domains\Orders\Actions\AcceptOrderAction;
 use App\Domains\Orders\Actions\AddItemsToOrderAction;
+use App\Domains\Orders\Actions\CancelOrderAction;
 use App\Domains\Orders\Actions\MarkItemReadyAction;
 use App\Domains\Orders\Actions\MarkOrderPreparingAction;
 use App\Domains\Orders\Actions\ServeOrderAction;
@@ -12,7 +13,6 @@ use App\Domains\Orders\Models\Order;
 use App\Domains\Payment\Enums\PaymentMethod;
 use App\Domains\Payment\Enums\PaymentStatus;
 use App\Domains\Payment\Models\Payment;
-use App\Domains\QrSession\Actions\CloseQrSessionAction;
 use App\Domains\QrSession\Models\QrSession;
 use App\Domains\Restaurant\Models\Branch;
 use App\Domains\Restaurant\Models\DiningTable;
@@ -142,7 +142,7 @@ it('rejects paying for a cancelled order', function () {
         [OrderItemDTO::fromArray(['menu_item_id' => $item->id, 'quantity' => 1])],
     );
 
-    app(\App\Domains\Orders\Actions\CancelOrderAction::class)->cancel($order);
+    app(CancelOrderAction::class)->cancel($order);
 
     $user = rmsCashierUser('cashier');
 

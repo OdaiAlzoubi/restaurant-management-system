@@ -7,9 +7,7 @@ use Illuminate\Auth\Events\Login;
 
 class SetLastLoginAtListener
 {
-    public function __construct(private UserRepositoryInterface $users)
-    {
-    }
+    public function __construct(private UserRepositoryInterface $users) {}
 
     public function handle(Login $event): void
     {

@@ -19,8 +19,7 @@ class TableController extends Controller
         private CreateTableAction $createTable,
         private RegenerateTableQrAction $regenerateQr,
         private DeactivateTableAction $deactivateTable,
-    ) {
-    }
+    ) {}
 
     public function index(Branch $branch)
     {

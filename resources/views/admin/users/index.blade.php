@@ -47,11 +47,50 @@
                                 </span>
                             </td>
                             <td class="text-end">
-                                @can('update', $user)
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                @endcan
+                                <div class="d-flex justify-content-end align-items-center gap-2">
+                                    @php
+                                        $assignableRoles = array_filter(
+                                            \App\Domains\Auth\Support\RoleHierarchy::labels(),
+                                            fn (string $role) => \App\Domains\Auth\Support\RoleHierarchy::canAssign(auth()->user(), $role),
+                                            ARRAY_FILTER_USE_KEY,
+                                        );
+                                    @endphp
+                                    @if ($user->id !== auth()->id() && $assignableRoles !== [] && Route::has('admin.users.role.update'))
+                                        <form method="POST" action="{{ route('admin.users.role.update', $user) }}" class="d-inline-flex align-items-center gap-1">
+                                            @csrf
+                                            @method('PUT')
+                                            <select name="role" class="form-select form-select-sm w-auto" aria-label="{{ __('users.role') }}">
+                                                @foreach ($assignableRoles as $value => $label)
+                                                    <option value="{{ $value }}" @selected($user->hasRole($value))>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ __('users.assign_role') }}">
+                                                <i class="bi bi-person-gear"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    @if (! $user->is_active && auth()->user()->can('updateStatus', $user) && Route::has('admin.users.activate'))
+                                        <form method="POST" action="{{ route('admin.users.activate', $user) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="{{ __('users.activate') }}">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    @if ($user->is_active && auth()->user()->can('deactivate', $user) && Route::has('admin.users.deactivate'))
+                                        <form method="POST" action="{{ route('admin.users.deactivate', $user) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('users.deactivate') }}">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    @can('update', $user)
+                                        <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    @endcan
+                                </div>
                             </td>
                         </tr>
                     @empty

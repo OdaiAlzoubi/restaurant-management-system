@@ -5,7 +5,9 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Policies\OrderPolicy;
 use App\Domains\QrSession\Models\QrSession;
+use App\Domains\Restaurant\Models\Branch;
 use App\Domains\Restaurant\Models\DiningTable;
+use App\Domains\Restaurant\Models\Restaurant;
 use App\Shared\Models\User;
 use Database\Seeders\DemoRestaurantSeeder;
 use Database\Seeders\MenuSeeder;
@@ -21,7 +23,7 @@ function rmsKitchenUser(string $role, ?int $branchId = null): User
 {
     $user = User::factory()->create([
         'is_active' => true,
-        'restaurant_id' => \App\Domains\Restaurant\Models\Restaurant::first()->id,
+        'restaurant_id' => Restaurant::first()->id,
         'branch_id' => $branchId,
     ]);
     $user->assignRole($role);
@@ -135,7 +137,7 @@ it('denies kitchen staff from marking served or completed via policy', function 
     $order = rmsKitchenPlaceOrder();
     $user = rmsKitchenUser('kitchen_staff');
 
-    $policy = new OrderPolicy();
+    $policy = new OrderPolicy;
 
     expect($policy->markServed($user, $order))->toBeFalse()
         ->and($policy->markCompleted($user, $order))->toBeFalse();
@@ -144,8 +146,8 @@ it('denies kitchen staff from marking served or completed via policy', function 
 it('denies kitchen staff from transitioning orders of another branch', function () {
     $order = rmsKitchenPlaceOrder();
 
-    $otherBranch = \App\Domains\Restaurant\Models\Branch::create([
-        'restaurant_id' => \App\Domains\Restaurant\Models\Restaurant::first()->id,
+    $otherBranch = Branch::create([
+        'restaurant_id' => Restaurant::first()->id,
         'name' => ['en' => 'Second Branch', 'ar' => 'فرع ثانٍ'],
         'is_active' => true,
     ]);

@@ -7,9 +7,7 @@ use App\Shared\Services\AuditLogService;
 
 class LogUserRoleAuditListener
 {
-    public function __construct(private AuditLogService $auditLogService)
-    {
-    }
+    public function __construct(private AuditLogService $auditLogService) {}
 
     public function handle(UserRoleChanged $event): void
     {
@@ -20,6 +18,7 @@ class LogUserRoleAuditListener
             $event->user,
             $event->oldRole ? ['role' => $event->oldRole] : null,
             $event->newRole ? ['role' => $event->newRole] : null,
+            $event->actor,
         );
     }
 }

@@ -22,8 +22,7 @@ class PlaceOrderAction
         private OrderRepositoryInterface $orders,
         private OrderPricingService $pricing,
         private DatabaseManager $db,
-    ) {
-    }
+    ) {}
 
     public function place(DiningTable $table, PlaceOrderDTO $dto): Order
     {

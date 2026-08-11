@@ -17,8 +17,7 @@ class TransitionOrderStatusAction
         private OrderRepositoryInterface $orders,
         private OrderStateMachine $stateMachine,
         private DatabaseManager $db,
-    ) {
-    }
+    ) {}
 
     public function transition(Order $order, OrderStatus $to, ?User $actor = null, bool $force = false): Order
     {

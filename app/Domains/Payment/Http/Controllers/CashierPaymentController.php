@@ -10,15 +10,12 @@ use App\Domains\Payment\Exceptions\CannotPayOrderException;
 use App\Domains\Restaurant\Models\Restaurant;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CashierPaymentController extends Controller
 {
-    public function __construct(private RecordPaymentAction $record)
-    {
-    }
+    public function __construct(private RecordPaymentAction $record) {}
 
     public function index(Request $request): View
     {

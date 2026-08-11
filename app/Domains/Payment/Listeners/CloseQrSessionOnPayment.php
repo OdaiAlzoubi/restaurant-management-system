@@ -14,8 +14,7 @@ class CloseQrSessionOnPayment
     public function __construct(
         private CloseQrSessionAction $closeSession,
         private OrderRepositoryInterface $orders,
-    ) {
-    }
+    ) {}
 
     public function handle(PaymentCompleted $event): void
     {

@@ -13,6 +13,6 @@ class UserRoleChanged
         public User $user,
         public ?string $oldRole,
         public ?string $newRole,
-    ) {
-    }
+        public ?User $actor = null,
+    ) {}
 }

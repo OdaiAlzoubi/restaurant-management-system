@@ -3,7 +3,6 @@
 namespace App\Domains\Payment\Services;
 
 use App\Domains\Orders\Models\Order;
-use App\Domains\Payment\Contracts\PaymentGatewayInterface;
 use App\Domains\Payment\DTOs\PaymentDTO;
 use App\Domains\Payment\DTOs\PaymentResultDTO;
 use App\Domains\Payment\Events\PaymentCompleted;
@@ -15,9 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentService
 {
-    public function __construct(private PaymentGatewayFactory $gateways)
-    {
-    }
+    public function __construct(private PaymentGatewayFactory $gateways) {}
 
     public function process(PaymentDTO $dto): Payment
     {

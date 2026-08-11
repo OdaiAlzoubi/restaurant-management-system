@@ -2,7 +2,6 @@
 
 namespace App\Domains\Auth\Http\Requests;
 
-use App\Shared\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class DeactivateUserRequest extends FormRequest

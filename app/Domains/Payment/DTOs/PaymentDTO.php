@@ -13,8 +13,7 @@ class PaymentDTO extends BaseDTO
         public readonly PaymentMethod $method,
         public readonly ?int $cashierId = null,
         public readonly ?string $note = null,
-    ) {
-    }
+    ) {}
 
     public function toArray(): array
     {
