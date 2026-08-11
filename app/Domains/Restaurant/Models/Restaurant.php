@@ -22,6 +22,7 @@ class Restaurant extends Model
         'currency_code',
         'tax_rate',
         'service_charge_rate',
+        'timezone',
         'is_active',
     ];
 
