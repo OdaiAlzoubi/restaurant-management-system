@@ -27,7 +27,6 @@ return [
     'save_changes' => 'Save Changes',
     'save' => 'Save',
     'service_charge' => 'Service charge',
-    'settings' => 'Settings',
     'status' => 'Status',
     'subtotal' => 'Subtotal',
     'tax' => 'Tax',

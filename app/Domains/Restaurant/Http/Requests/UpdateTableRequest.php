@@ -2,7 +2,6 @@
 
 namespace App\Domains\Restaurant\Http\Requests;
 
-use App\Domains\Restaurant\Models\DiningTable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

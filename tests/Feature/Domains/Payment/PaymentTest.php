@@ -176,6 +176,7 @@ it('denies cashier access to an order of another branch', function () {
     $otherBranch = Branch::create([
         'restaurant_id' => Restaurant::first()->id,
         'name' => ['en' => 'Second Branch', 'ar' => 'فرع ثانٍ'],
+        'code' => 'BRN-002',
         'is_active' => true,
     ]);
 

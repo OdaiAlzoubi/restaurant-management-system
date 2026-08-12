@@ -3,6 +3,7 @@
 use App\Domains\Restaurant\Models\Branch;
 use App\Domains\Restaurant\Models\DiningTable;
 use App\Domains\Restaurant\Models\Restaurant;
+use App\Domains\Restaurant\Services\TableQrTokenGenerator;
 use App\Shared\Models\User;
 use Database\Seeders\DemoRestaurantSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -42,7 +43,7 @@ it('denies cross-restaurant table edits with a guessed id', function () {
     $other = Restaurant::factory()->create();
     $otherBranch = Branch::factory()->forRestaurant($other)->create();
     $otherTable = DiningTable::factory()->forBranch($otherBranch)->make();
-    $otherTable->forceFill(['qr_token' => (new App\Domains\Restaurant\Services\TableQrTokenGenerator)->generate()])->save();
+    $otherTable->forceFill(['qr_token' => (new TableQrTokenGenerator)->generate()])->save();
 
     $admin = rmsScopedUser('admin', Restaurant::first()->id);
 
@@ -59,7 +60,7 @@ it('keeps a branch-scoped manager out of another branch of the same restaurant',
     $branchA = Branch::first();
     $branchB = Branch::factory()->forRestaurant(Restaurant::first())->create(['code' => 'BRN-202']);
     $tableB = DiningTable::factory()->forBranch($branchB)->make();
-    $tableB->forceFill(['qr_token' => (new App\Domains\Restaurant\Services\TableQrTokenGenerator)->generate()])->save();
+    $tableB->forceFill(['qr_token' => (new TableQrTokenGenerator)->generate()])->save();
 
     $branchManager = rmsScopedUser('manager', Restaurant::first()->id, $branchA->id);
 
@@ -75,7 +76,7 @@ it('keeps a branch-scoped manager out of another branch of the same restaurant',
 it('lets a restaurant-scoped manager manage tables in any branch of their restaurant', function () {
     $branchB = Branch::factory()->forRestaurant(Restaurant::first())->create(['code' => 'BRN-203']);
     $tableB = DiningTable::factory()->forBranch($branchB)->make(['table_number' => '77']);
-    $tableB->forceFill(['qr_token' => (new App\Domains\Restaurant\Services\TableQrTokenGenerator)->generate()])->save();
+    $tableB->forceFill(['qr_token' => (new TableQrTokenGenerator)->generate()])->save();
 
     $restaurantManager = rmsScopedUser('manager', Restaurant::first()->id);
 
@@ -94,7 +95,7 @@ it('denies qr regeneration for a branch-scoped admin on another branch', functio
     $branchA = Branch::first();
     $branchB = Branch::factory()->forRestaurant(Restaurant::first())->create(['code' => 'BRN-204']);
     $tableB = DiningTable::factory()->forBranch($branchB)->make();
-    $tableB->forceFill(['qr_token' => (new App\Domains\Restaurant\Services\TableQrTokenGenerator)->generate()])->save();
+    $tableB->forceFill(['qr_token' => (new TableQrTokenGenerator)->generate()])->save();
 
     $branchAdmin = rmsScopedUser('admin', Restaurant::first()->id, $branchA->id);
 

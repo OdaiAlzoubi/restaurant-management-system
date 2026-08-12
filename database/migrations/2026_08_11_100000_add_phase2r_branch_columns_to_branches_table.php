@@ -26,9 +26,6 @@ return new class extends Migration
             $table->unique(['restaurant_id', 'code']);
             $table->string('timezone', 50)->nullable()->change();
         });
-
-        // Code-less inserts (current seeder/requests, pre-A6) get an auto, unique, uppercase code.
-        DB::statement("CREATE TRIGGER branches_auto_code_before_insert BEFORE INSERT ON branches FOR EACH ROW BEGIN IF NEW.code IS NULL THEN SET NEW.code = CONCAT('BRN-', UPPER(SUBSTRING(REPLACE(UUID(), '-', ''), 1, 12))); END IF; END");
     }
 
     public function down(): void

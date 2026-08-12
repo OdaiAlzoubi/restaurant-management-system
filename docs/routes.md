@@ -36,6 +36,31 @@ Register in `bootstrap/app.php` → `withRouting(...)` → `->throttleApi(...)` 
 
 Usage: `throttle:qr-scan`, `throttle:place-order` on the relevant routes.
 
+# Admin routes — Restaurant domain (Phase 2R)
+
+All under the authenticated `admin.` group (`{locale}/admin/...`), with inline
+`permission:` middleware (Spatie). The retired `/admin/settings` surface
+(`admin.settings.*`, permission `manage-settings`) is replaced by `/admin/restaurant`.
+
+| Route name | Method | URI | Middleware / permission |
+|---|---|---|---|
+| `admin.restaurant.show` | GET | `/admin/restaurant` | `permission:view-restaurant` |
+| `admin.restaurant.update` | PATCH | `/admin/restaurant` | `permission:manage-restaurant` |
+| `admin.branches.activate` | POST | `/admin/branches/{branch}/activate` | `permission:manage-branches` |
+| `admin.branches.deactivate` | POST | `/admin/branches/{branch}/deactivate` | `permission:manage-branches` |
+| `admin.tables.edit` | GET | `/admin/tables/{table}/edit` | `permission:manage-tables` |
+| `admin.tables.update` | PATCH | `/admin/tables/{table}` | `permission:manage-tables` |
+| `admin.tables.activate` | POST | `/admin/tables/{table}/activate` | `permission:manage-tables` |
+| `admin.tables.qr.preview` | GET | `/admin/tables/{table}/qr/preview` | `permission:view-tables` (SVG, `image/svg+xml`) |
+| `admin.tables.qr.download` | GET | `/admin/tables/{table}/qr/download` | `permission:view-tables` (PNG attachment `table-{id}.png`) |
+| `admin.tables.qr.regenerate` | POST | `/admin/tables/{table}/qr/regenerate` | `permission:regenerate-table-qr` + `password.confirm` (Fortify) |
+
+Policy authorizations (in controllers): `restaurant.view`/`restaurant.update` →
+`RestaurantPolicy`; branch flows → `BranchPolicy` (`updateStatus` for
+activate/deactivate); table flows → `TablePolicy` (two-tier restaurant + branch
+scope; ability `regenerate` for QR rotation). Removed in 2R: `admin.settings.*`,
+`admin.tables.qr` (GET streaming), `admin.tables.regenerate-qr`.
+
 # Laravel 13 notes
 
 - Middleware aliases, rate limiters and route config are registered in `bootstrap/app.php` (NOT `app/Http/Kernel.php`).

@@ -31,19 +31,39 @@ Phase 0 adds only the shared base contracts; per-domain contracts are realized i
 | Role | Representative permissions |
 |---|---|
 | `super_admin` | `*` (all) |
-| `admin` | manage-users, manage-roles, manage-restaurant, manage-branches, manage-tables, manage-menu, view-reports, manage-settings |
+| `admin` | manage-users, manage-roles, manage-restaurant, view-restaurant, manage-branches, manage-tables, regenerate-table-qr, manage-menu, view-reports, view-audit-logs, view-tables, view-users, assign-roles, view-menu |
 | `manager` | manage-menu, view-reports, manage-tables, view-orders |
 | `cashier` | view-orders, record-payment, view-invoice |
 | `waiter` | view-orders, update-order-status, view-tables |
 | `kitchen_staff` | view-orders, update-order-status (kitchen-scoped) |
 
+> `manage-settings` retired in Phase-2R (replaced by `view-restaurant` /
+> `manage-restaurant` on the single `/admin/restaurant` screen).
+
 # Restaurant (Phase 2)
 
-- **Models:** `Restaurant`, `Branch`, `DiningTable`
-- **Actions:** `CreateBranchAction`, `CreateTableAction` (generates `qr_token` via `Str::random(48)`), `RegenerateTableQrAction` (the only legitimate `qr_token` change), `DeactivateTableAction`
-- **Service:** `QrCodeGeneratorService` (renders `qr_token` → PNG/SVG scannable QR pointing at `/qr/{qr_token}`)
+- **Models:** `Restaurant`, `Branch` (soft-deletes, `code` unique per restaurant,
+  `effectiveTimezone()` = `branch.timezone ?? restaurant.timezone ?? 'UTC'`),
+  `DiningTable` (soft-deletes, `status_reason` nullable)
+- **Actions:** `CreateBranchAction`, `CreateTableAction` (token via
+  `TableQrTokenGenerator`), `RegenerateTableQrAction`, `UpdateRestaurantAction`,
+  `UpdateBranchAction`, `UpdateBranchStatusAction`, `UpdateTableAction`,
+  `UpdateTableStatusAction`
+- **Services:** `QrCodeGeneratorService` — **dynamic QR, zero disk writes**:
+  `previewSvg(DiningTable): string` (SVG) + `downloadPng(DiningTable): StreamedResponse`
+  (PNG attachment) + `urlFor(DiningTable)` → `/qr/{qr_token}` (endroid v6);
+  `TableQrTokenGenerator` — `generate()` (`rms.qr.token_length`, default 48) +
+  `generateUnique(callable $persist)` (bounded retry on SQL 23000)
 - **Repositories:** `BranchRepositoryInterface`, `TableRepositoryInterface`
-- **Policies:** `BranchPolicy`, `TablePolicy` (admin/manager only)
+- **Policies:** `RestaurantPolicy` (view/update, restaurant-scoped), `BranchPolicy`
+  (restaurant-scoped), `TablePolicy` (two-tier restaurant + branch scope; abilities
+  `viewAny/view/create/update/updateStatus/delete/regenerate`)
+- **Permission contract (Phase-2R):** QR regeneration = `regenerate-table-qr`
+  (**admin-only**, route also guarded by `password.confirm`); QR preview/download =
+  `view-tables`; settings screen = `view-restaurant`/`manage-restaurant`
+- **Event:** `TableQrRegenerated(DiningTable, ?User $actor, ?string $previousTokenHash)`
+  → `LogTableQrAuditListener` records `previous_token_hash` = SHA-256 of the OLD token
+  (never plaintext) via `AuditLogService`
 
 # Menu (Phase 3)
 
@@ -150,3 +170,6 @@ cancelled  → (terminal)
 - `rms.order_number_prefix` = 'RMS'
 - `rms.default_tax_rate` = 0
 - `rms.default_service_charge_rate` = 0
+- `rms.qr.public_route_prefix` = 'qr' (Phase-2R — public scan URL base)
+- `rms.qr.token_length` = 48 (Phase-2R — `TableQrTokenGenerator` length)
+- `rms.qr.format` = 'png' (Phase-2R)

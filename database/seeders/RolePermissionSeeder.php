@@ -29,7 +29,6 @@ class RolePermissionSeeder extends Seeder
         'cancel-orders',
         'record-payment',
         'view-reports',
-        'manage-settings',
     ];
 
     private const ORPHAN_PERMISSIONS = [
@@ -40,7 +39,7 @@ class RolePermissionSeeder extends Seeder
     ];
 
     private const ROLE_PERMISSIONS = [
-        'admin' => ['view-users', 'manage-users', 'assign-roles', 'view-restaurant', 'manage-restaurant', 'manage-branches', 'view-tables', 'manage-tables', 'regenerate-table-qr', 'view-menu', 'manage-menu', 'view-reports', 'manage-settings', 'view-audit-logs'],
+        'admin' => ['view-users', 'manage-users', 'assign-roles', 'view-restaurant', 'manage-restaurant', 'manage-branches', 'view-tables', 'manage-tables', 'regenerate-table-qr', 'view-menu', 'manage-menu', 'view-reports', 'view-audit-logs'],
         'manager' => ['view-tables', 'manage-tables', 'view-menu', 'manage-menu', 'view-orders', 'update-orders', 'cancel-orders', 'view-reports', 'update-order-status'],
         'cashier' => ['view-orders', 'record-payment', 'view-invoice'],
         'waiter' => ['view-tables', 'view-menu', 'view-orders', 'create-orders', 'update-orders', 'update-order-status'],

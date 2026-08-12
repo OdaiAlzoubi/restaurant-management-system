@@ -12,6 +12,11 @@ return [
     'name_ar' => 'Name (Arabic)',
     'timezone' => 'Timezone',
     'tables' => 'Tables',
+    'code' => 'Code',
+    'code_hint' => 'Uppercase letters and digits only, e.g. BRN001.',
+    'activate' => 'Activate branch',
+    'deactivate' => 'Deactivate branch',
+    'confirm_deactivate' => 'Deactivate this branch?',
     'empty' => 'No branches found.',
     'create_branch' => 'Create Branch',
 ];

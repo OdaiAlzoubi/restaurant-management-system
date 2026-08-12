@@ -16,6 +16,7 @@ Conventions: all tables have `id` BIGINT UNSIGNED PK auto-increment; `created_at
 | tax_rate | DECIMAL(5,2) | default `0.00` |
 | service_charge_rate | DECIMAL(5,2) | default `0.00` |
 | is_active | BOOLEAN | default true |
+| timezone | VARCHAR(50) | default `UTC` (Phase-2R) |
 | timestamps | | |
 
 ## branches
@@ -24,13 +25,15 @@ Conventions: all tables have `id` BIGINT UNSIGNED PK auto-increment; `created_at
 | id | BIGINT UNSIGNED | PK |
 | restaurant_id | BIGINT UNSIGNED | FK → restaurants.id, cascade on delete |
 | name | JSON | translatable |
+| code | VARCHAR(20) | **not null** (Phase-2R), uppercase, unique per restaurant — `UNIQUE(restaurant_id, code)`; legacy rows backfilled `BRN-{id}` |
 | address | VARCHAR(500) | nullable |
 | phone | VARCHAR(30) | nullable |
-| timezone | VARCHAR(50) | default `UTC` |
+| timezone | VARCHAR(50) | nullable (Phase-2R; `NULL` = inherit `restaurants.timezone`) |
 | is_active | BOOLEAN | default true |
+| deleted_at | TIMESTAMP | nullable (Phase-2R soft delete, schema-only) |
 | timestamps | | |
 
-Indexes: `INDEX(restaurant_id)`
+Indexes: `INDEX(restaurant_id)`, `UNIQUE(restaurant_id, code)`
 
 ## dining_tables
 | Column | Type | Constraints |
@@ -40,9 +43,11 @@ Indexes: `INDEX(restaurant_id)`
 | branch_id | BIGINT UNSIGNED | FK → branches.id, cascade on delete |
 | table_number | VARCHAR(20) | not null |
 | qr_token | VARCHAR(64) | **unique, not null** — permanent table identifier encoded in the QR image |
-| qr_image_path | VARCHAR(255) | nullable |
+| qr_image_path | VARCHAR(255) | nullable (deprecated Phase-2R — dynamic QR renders on demand; never written) |
 | seats_count | SMALLINT UNSIGNED | default 4 |
 | status | ENUM(`available`,`occupied`,`reserved`,`inactive`) | default `available` |
+| status_reason | VARCHAR(255) | nullable (Phase-2R, e.g. "cleaning", "reserved for event") |
+| deleted_at | TIMESTAMP | nullable (Phase-2R soft delete, schema-only) |
 | timestamps | | |
 
 Indexes: `UNIQUE(qr_token)`, `UNIQUE(branch_id, table_number)`, `INDEX(branch_id, status)`

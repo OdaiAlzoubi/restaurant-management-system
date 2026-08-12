@@ -33,7 +33,7 @@ class QrCodeGeneratorService
         $result = (new PngWriter)->write($this->buildQrCode($table));
 
         return new StreamedResponse(
-            fn () => print($result->getString()),
+            fn () => print ($result->getString()),
             200,
             [
                 'Content-Type' => 'image/png',

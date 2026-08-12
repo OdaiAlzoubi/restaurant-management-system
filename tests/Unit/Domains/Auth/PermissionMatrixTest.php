@@ -36,7 +36,6 @@ dataset('permission_matrix', function () {
         'cancel-orders' => ['manager' => true],
         'record-payment' => ['cashier' => true],
         'view-reports' => ['admin' => true, 'manager' => true],
-        'manage-settings' => ['admin' => true],
         'update-order-status' => ['manager' => true, 'waiter' => true, 'kitchen_staff' => true],
         'view-invoice' => ['cashier' => true],
         'view-audit-logs' => ['admin' => true],
@@ -75,7 +74,7 @@ it('grants the operational orphan permissions exactly once each', function (stri
 ]);
 
 it('seeds the full catalog without touching super_admin authority', function () {
-    expect(Permission::count())->toBe(22);
+    expect(Permission::count())->toBe(21);
 
     $super = matrixPermissionUser('super_admin');
 
@@ -104,7 +103,6 @@ it('gives super_admin the bypass for every seeded permission', function (string 
     'cancel-orders' => ['cancel-orders'],
     'record-payment' => ['record-payment'],
     'view-reports' => ['view-reports'],
-    'manage-settings' => ['manage-settings'],
     'update-order-status' => ['update-order-status'],
     'view-invoice' => ['view-invoice'],
     'view-audit-logs' => ['view-audit-logs'],

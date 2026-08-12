@@ -7,6 +7,42 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+# RMS — Restaurant Management System
+
+Laravel 13.23 restaurant management system: QR-table ordering, kitchen/waiter/cashier
+flows, RBAC (Spatie), translatable (en/ar) menu & names, audit logging.
+
+## Phase-2R: dynamic QR, branch codes, restaurant settings
+
+- **Dynamic QR (zero disk writes)** — table QR codes are rendered on demand via
+  `QrCodeGeneratorService`: `previewSvg(DiningTable)` (SVG, `image/svg+xml`) and
+  `downloadPng(DiningTable)` (streamed PNG attachment `table-{id}.png`). No PNGs are
+  written to disk anymore (`qr_image_path` column deprecated but kept; existing files
+  in `storage/app/public/qr` are legacy artifacts).
+- **QR preview/download/regenerate** at `/admin/tables/{table}/qr/*`:
+  `tables.qr.preview` + `tables.qr.download` require `view-tables`;
+  `tables.qr.regenerate` requires the new **admin-only** permission
+  `regenerate-table-qr` **and** `password.confirm` (Fortify). Regeneration rotates the
+  `qr_token`; the old token is recorded in the audit log only as a SHA-256 hash
+  (never plaintext).
+- **Restaurant settings at `/admin/restaurant`** (`admin.restaurant.show` /
+  `admin.restaurant.update`, permissions `view-restaurant` / `manage-restaurant`)
+  — single settings screen that replaces the retired `/admin/settings`
+  (`manage-settings` permission removed in this phase).
+- **Branch `code`** — required, uppercase alphanumeric, unique per restaurant
+  (`BRN-001` …); branches are soft-deleted and may carry a nullable `timezone`.
+- **Timezone inheritance** — `Branch::effectiveTimezone()` resolves
+  `branch.timezone ?? restaurant.timezone ?? 'UTC'`; `restaurants.timezone` added
+  (default `UTC`).
+- **Table status reasons** — `dining_tables.status_reason` (nullable, shown in the
+  admin tables list); tables are soft-deleted. Branch/table activate/deactivate
+  endpoints (`branches.activate/deactivate`, `tables.activate/deactivate`).
+- **Config** — `rms.qr.public_route_prefix` (`qr`), `rms.qr.token_length` (`48`),
+  `rms.qr.format` (`png`) in `config/rms.php`; the public scan URL stays
+  `/qr/{qr_token}` (route `qr.scan`, throttle `qr-scan`).
+- **Tests:** 491 passed, 0 failed (1250→1243 assertions after the `manage-settings`
+  matrix row removal). Run `vendor/bin/pint --test` and `php artisan test`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
