@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', __('tables.title', ['branch' => $branch->name]))
+@section('title', __('tables.title', ['branch' => $branch->getTranslation('name', app()->getLocale())]))
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0">{{ __('tables.title', ['branch' => $branch->name]) }}</h1>
+            <h1 class="h3 mb-0">{{ __('tables.title', ['branch' => $branch->getTranslation('name', app()->getLocale())]) }}</h1>
             <p class="text-muted mb-0">{{ $branch->address ?? '' }}</p>
         </div>
         <div class="d-flex gap-2">
@@ -41,28 +41,29 @@
                             <td>{{ $table->seats_count }}</td>
                             <td>
                                 <x-status-badge :status="$table->status" />
-                            </td>
-                            <td>
-                                @if ($table->qr_image_path)
-                                    <a href="{{ route('admin.tables.qr', $table) }}" class="btn btn-sm btn-outline-success">
-                                        <i class="bi bi-qr-code me-1"></i>{{ __('common.download') }}
-                                    </a>
-                                @else
-                                    <span class="text-muted">—</span>
+                                @if ($table->status_reason)
+                                    <div class="text-muted small mt-1">{{ $table->status_reason }}</div>
                                 @endif
                             </td>
-                            <td class="text-end">
-                                @can('regenerate', $table)
-                                    <form method="POST" action="{{ route('admin.tables.regenerate-qr', $table) }}" class="d-inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-warning"
-                                                onclick="return confirm(@js(__('tables.confirm_regenerate')));">
-                                            <i class="bi bi-arrow-repeat"></i>
-                                        </button>
-                                    </form>
+                            <td>
+                                @can('update', $table)
+                                    <a href="{{ route('admin.tables.edit', $table) }}" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-qr-code me-1"></i>{{ __('tables.qr_manage') }}
+                                    </a>
                                 @endcan
-                                @can('delete', $table)
-                                    @if ($table->status !== 'inactive')
+                            </td>
+                            <td class="text-end">
+                                @if ($table->status === 'inactive')
+                                    @can('updateStatus', $table)
+                                        <form method="POST" action="{{ route('admin.tables.activate', $table) }}" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="{{ __('tables.activate') }}">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                    @endcan
+                                @else
+                                    @can('delete', $table)
                                         <form method="POST" action="{{ route('admin.tables.deactivate', $table) }}" class="d-inline">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-danger"
@@ -70,7 +71,12 @@
                                                 <i class="bi bi-x-circle"></i>
                                             </button>
                                         </form>
-                                    @endif
+                                    @endcan
+                                @endif
+                                @can('update', $table)
+                                    <a href="{{ route('admin.tables.edit', $table) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
                                 @endcan
                             </td>
                         </tr>

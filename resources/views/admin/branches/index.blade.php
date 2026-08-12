@@ -14,7 +14,7 @@
 
     @if ($restaurant)
         <p class="text-muted mb-4">
-            {{ __('branches.restaurant') }} <strong>{{ $restaurant->name }}</strong>
+            {{ __('branches.restaurant') }} <strong>{{ $restaurant->getTranslation('name', app()->getLocale()) }}</strong>
         </p>
     @endif
 
@@ -25,6 +25,7 @@
                     <tr>
                         <th>#</th>
                         <th>{{ __('common.name') }}</th>
+                        <th>{{ __('branches.code') }}</th>
                         <th>{{ __('common.address') }}</th>
                         <th>{{ __('common.phone') }}</th>
                         <th>{{ __('branches.timezone') }}</th>
@@ -38,8 +39,9 @@
                         <tr>
                             <td>{{ $branch->id }}</td>
                             <td>
-                                <a href="{{ route('admin.tables.index', $branch) }}">{{ $branch->name }}</a>
+                                <a href="{{ route('admin.tables.index', $branch) }}">{{ $branch->getTranslation('name', app()->getLocale()) }}</a>
                             </td>
+                            <td><span class="text-uppercase">{{ $branch->code ?? '—' }}</span></td>
                             <td>{{ $branch->address ?? '—' }}</td>
                             <td>{{ $branch->phone ?? '—' }}</td>
                             <td>{{ $branch->timezone }}</td>
@@ -49,6 +51,24 @@
                                     :label="$branch->is_active ? __('status.active') : __('status.inactive')" />
                             </td>
                             <td class="text-end">
+                                @can('updateStatus', $branch)
+                                    @if ($branch->is_active)
+                                        <form method="POST" action="{{ route('admin.branches.deactivate', $branch) }}" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('branches.deactivate') }}"
+                                                    onclick="return confirm(@js(__('branches.confirm_deactivate')));">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.branches.activate', $branch) }}" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="{{ __('branches.activate') }}">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endcan
                                 @can('update', $branch)
                                     <a href="{{ route('admin.branches.edit', $branch) }}" class="btn btn-sm btn-outline-secondary">
                                         <i class="bi bi-pencil"></i>
@@ -63,7 +83,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">{{ __('branches.empty') }}</td>
+                            <td colspan="9" class="text-center text-muted py-4">{{ __('branches.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

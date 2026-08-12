@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $restaurant->name)
+@section('title', $restaurant->getTranslation('name', app()->getLocale()))
 
 @section('content')
     <div class="text-center py-5">

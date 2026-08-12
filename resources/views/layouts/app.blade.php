@@ -77,10 +77,10 @@
                             </li>
                         @endif
                     @endcan
-                    @can('manage-settings')
-                        @if (Route::has('admin.settings.index'))
+                    @can('view-restaurant')
+                        @if (Route::has('admin.restaurant.show'))
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('admin.settings.index') }}">{{ __('nav.settings') }}</a>
+                                <a class="nav-link" href="{{ route('admin.restaurant.show') }}">{{ __('nav.restaurant') }}</a>
                             </li>
                         @endif
                     @endcan

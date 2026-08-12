@@ -3,7 +3,7 @@
 @section('title', __('tables.new_title'))
 
 @section('content')
-    <h1 class="h3 mb-4">{{ __('tables.create_heading', ['branch' => $branch->name]) }}</h1>
+    <h1 class="h3 mb-4">{{ __('tables.create_heading', ['branch' => $branch->getTranslation('name', app()->getLocale())]) }}</h1>
 
     <form method="POST" action="{{ route('admin.tables.store', $branch) }}">
         @csrf

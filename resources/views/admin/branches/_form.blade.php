@@ -30,6 +30,19 @@
                 </div>
 
                 <div class="col-md-6">
+                    <label for="code" class="form-label">{{ __('branches.code') }} <span class="text-danger">*</span></label>
+                    <input id="code" type="text"
+                           class="form-control text-uppercase @error('code') is-invalid @enderror"
+                           name="code"
+                           value="{{ old('code', $branch->code ?? '') }}"
+                           required>
+                    <div class="form-text">{{ __('branches.code_hint') }}</div>
+                    @error('code')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-md-6">
                     <label for="address" class="form-label">{{ __('common.address') }}</label>
                     <input id="address" type="text"
                            class="form-control @error('address') is-invalid @enderror"

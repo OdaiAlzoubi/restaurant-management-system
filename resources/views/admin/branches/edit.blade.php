@@ -3,7 +3,7 @@
 @section('title', __('branches.edit_title'))
 
 @section('content')
-    <h1 class="h3 mb-4">{{ __('branches.edit_heading', ['name' => $branch->name]) }}</h1>
+    <h1 class="h3 mb-4">{{ __('branches.edit_heading', ['name' => $branch->getTranslation('name', app()->getLocale())]) }}</h1>
 
     @include('admin.branches._form', [
         'branch' => $branch,
