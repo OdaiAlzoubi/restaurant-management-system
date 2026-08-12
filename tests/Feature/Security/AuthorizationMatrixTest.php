@@ -62,7 +62,7 @@ it('enforces the role permission matrix on every protected area', function (stri
         'super_admin' => 200, 'admin' => 200, 'manager' => 403,
         'cashier' => 403, 'waiter' => 403, 'kitchen_staff' => 403,
     ]],
-    'admin_settings' => ['admin.settings.index', [
+    'admin_restaurant' => ['admin.restaurant.show', [
         'super_admin' => 200, 'admin' => 200, 'manager' => 403,
         'cashier' => 403, 'waiter' => 403, 'kitchen_staff' => 403,
     ]],

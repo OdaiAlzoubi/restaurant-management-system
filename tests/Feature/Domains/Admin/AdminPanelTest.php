@@ -27,11 +27,25 @@ function rmsAdminPanelUser(string $role): User
     return $user;
 }
 
-it('shows the settings form to an admin', function () {
+function rmsAdminPanelRestaurantPayload(): array
+{
+    return [
+        'name' => ['en' => 'Demo Restaurant', 'ar' => 'مطعم تجريبي'],
+        'currency_code' => 'SAR',
+        'timezone' => 'UTC',
+        'is_active' => true,
+        'tax_rate' => '12.50',
+        'service_charge_rate' => '7.00',
+        'default_locale' => 'ar',
+        'supported_locales' => ['en', 'ar'],
+    ];
+}
+
+it('shows the restaurant settings form to an admin', function () {
     $admin = rmsAdminPanelUser('admin');
 
     $this->actingAs($admin)
-        ->get(route('admin.settings.index'))
+        ->get(route('admin.restaurant.show'))
         ->assertOk()
         ->assertSee('Tax rate')
         ->assertSee('Service charge rate');
@@ -41,14 +55,8 @@ it('lets an admin update restaurant settings and records an audit entry', functi
     $admin = rmsAdminPanelUser('admin');
 
     $this->actingAs($admin)
-        ->put(route('admin.settings.update'), [
-            'tax_rate' => '12.50',
-            'service_charge_rate' => '7.00',
-            'default_locale' => 'ar',
-            'supported_locales' => ['en', 'ar'],
-            'currency_code' => 'SAR',
-        ])
-        ->assertRedirect(route('admin.settings.index'));
+        ->patch(route('admin.restaurant.update'), rmsAdminPanelRestaurantPayload())
+        ->assertRedirect(route('admin.restaurant.show'));
 
     $restaurant = Restaurant::first()->refresh();
 
@@ -57,7 +65,7 @@ it('lets an admin update restaurant settings and records an audit entry', functi
         ->and($restaurant->default_locale)->toBe('ar')
         ->and($restaurant->currency_code)->toBe('SAR');
 
-    $log = AuditLog::where('action', 'settings.updated')->first();
+    $log = AuditLog::where('action', 'restaurant.updated')->first();
 
     expect($log)->not->toBeNull()
         ->and($log->user_id)->toBe($admin->id)
@@ -69,32 +77,26 @@ it('shows audit entries to an admin', function () {
     $admin = rmsAdminPanelUser('admin');
 
     $this->actingAs($admin)
-        ->put(route('admin.settings.update'), [
-            'tax_rate' => '10.00',
-            'service_charge_rate' => '5.00',
-            'default_locale' => 'en',
-            'supported_locales' => ['en'],
-            'currency_code' => 'USD',
-        ]);
+        ->patch(route('admin.restaurant.update'), rmsAdminPanelRestaurantPayload());
 
     $this->actingAs($admin)
         ->get(route('admin.audit-logs.index'))
         ->assertOk()
-        ->assertSee('settings.updated')
+        ->assertSee('restaurant.updated')
         ->assertSee($admin->email);
 });
 
-it('denies non-admin roles the settings and audit screens', function (string $role) {
+it('denies non-admin roles the restaurant and audit screens', function (string $role) {
     $user = rmsAdminPanelUser($role);
 
-    $this->actingAs($user)->get(route('admin.settings.index'))->assertForbidden();
+    $this->actingAs($user)->get(route('admin.restaurant.show'))->assertForbidden();
     $this->actingAs($user)->get(route('admin.audit-logs.index'))->assertForbidden();
 })->with(['manager', 'cashier', 'waiter', 'kitchen_staff']);
 
-it('lets only super_admin and admin manage settings', function (string $role, int $expected) {
+it('lets only super_admin and admin manage restaurant settings', function (string $role, int $expected) {
     $user = rmsAdminPanelUser($role);
 
-    $this->actingAs($user)->get(route('admin.settings.index'))->assertStatus($expected);
+    $this->actingAs($user)->get(route('admin.restaurant.show'))->assertStatus($expected);
 })->with([
     'super_admin' => ['super_admin', 200],
     'admin' => ['admin', 200],

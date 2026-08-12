@@ -8,14 +8,14 @@ it('allows active to expired', function () {
 
     expect($machine->can('active', 'expired'))->toBeTrue();
     $machine->transition('active', 'expired');
-})->expectNotToPerformAssertions();
+});
 
 it('allows active to closed', function () {
     $machine = new QrSessionStateMachine;
 
     expect($machine->can('active', 'closed'))->toBeTrue();
     $machine->transition('active', 'closed');
-})->expectNotToPerformAssertions();
+});
 
 it('rejects expired back to active', function () {
     (new QrSessionStateMachine)->transition('expired', 'active');

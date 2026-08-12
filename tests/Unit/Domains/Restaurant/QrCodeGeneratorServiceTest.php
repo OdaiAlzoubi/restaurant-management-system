@@ -4,16 +4,50 @@ use App\Domains\Restaurant\Models\DiningTable;
 use App\Domains\Restaurant\Services\QrCodeGeneratorService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
-it('writes a scannable png file for a table token', function () {
-    Storage::fake('public');
+function rmsUnitQrTable(): DiningTable
+{
+    $table = new DiningTable;
+    $table->forceFill([
+        'id' => 9001,
+        'restaurant_id' => 1,
+        'branch_id' => 1,
+        'qr_token' => 'unit-token-'.Str::random(36),
+    ]);
 
-    $table = new DiningTable(['qr_token' => Str::random(48)]);
+    return $table;
+}
+
+it('builds the public qr url from the table token', function () {
+    $table = rmsUnitQrTable();
     $service = app(QrCodeGeneratorService::class);
 
-    $path = $service->generate($table);
+    expect($service->urlFor($table))
+        ->toBe(rtrim((string) config('app.url'), '/').'/'.config('rms.qr.public_route_prefix').'/'.$table->qr_token)
+        ->and($service->urlFor($table))->toEndWith('/qr/'.$table->qr_token);
+});
 
-    expect($path)->toBe('qr/'.$table->qr_token.'.png')
-        ->and(Storage::disk('public')->exists($path))->toBeTrue()
-        ->and(mime_content_type(Storage::disk('public')->path($path)))->toBe('image/png');
+it('renders an svg preview without writing any file', function () {
+    Storage::fake('public');
+
+    $before = count(Storage::disk('public')->allFiles('qr'));
+    $svg = app(QrCodeGeneratorService::class)->previewSvg(rmsUnitQrTable());
+
+    expect($svg)->toBeString()
+        ->and($svg)->toStartWith('<svg')
+        ->and(count(Storage::disk('public')->allFiles('qr')))->toBe($before);
+});
+
+it('streams a png download with attachment headers and writes nothing to disk', function () {
+    Storage::fake('public');
+
+    $before = count(Storage::disk('public')->allFiles('qr'));
+    $response = app(QrCodeGeneratorService::class)->downloadPng(rmsUnitQrTable());
+
+    expect($response)->toBeInstanceOf(StreamedResponse::class)
+        ->and($response->headers->get('Content-Type'))->toBe('image/png')
+        ->and($response->headers->get('Content-Disposition'))->toContain('attachment')
+        ->and($response->headers->get('Content-Disposition'))->toContain('table-9001.png')
+        ->and(count(Storage::disk('public')->allFiles('qr')))->toBe($before);
 });
