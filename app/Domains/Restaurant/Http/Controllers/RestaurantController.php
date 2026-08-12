@@ -2,32 +2,35 @@
 
 namespace App\Domains\Restaurant\Http\Controllers;
 
-use App\Domains\Restaurant\Http\Requests\UpdateRestaurantSettingsRequest;
+use App\Domains\Restaurant\Actions\UpdateRestaurantAction;
+use App\Domains\Restaurant\Http\Requests\UpdateRestaurantRequest;
 use App\Domains\Restaurant\Models\Restaurant;
 use App\Http\Controllers\Controller;
 use App\Shared\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-class RestaurantSettingsController extends Controller
+class RestaurantController extends Controller
 {
-    public function __construct(private AuditLogService $auditLogService) {}
+    public function __construct(
+        private UpdateRestaurantAction $updateRestaurant,
+        private AuditLogService $auditLogService,
+    ) {}
 
-    public function index(): View
+    public function show(): View
     {
-        $this->authorize('manage-settings');
+        $restaurant = $this->resolveRestaurant(auth()->user());
 
-        $restaurant = $this->resolveRestaurant(request()->user());
+        $this->authorize('view', $restaurant);
 
-        return view('admin.settings.index', [
-            'restaurant' => $restaurant,
-        ]);
+        return view('admin.restaurant.show', ['restaurant' => $restaurant]);
     }
 
-    public function update(UpdateRestaurantSettingsRequest $request): RedirectResponse
+    public function update(UpdateRestaurantRequest $request): RedirectResponse
     {
         $restaurant = $this->resolveRestaurant($request->user());
-        $validated = $request->validated();
+
+        $this->authorize('update', $restaurant);
 
         $old = $restaurant->only([
             'tax_rate',
@@ -35,20 +38,25 @@ class RestaurantSettingsController extends Controller
             'default_locale',
             'supported_locales',
             'currency_code',
+            'timezone',
+            'is_active',
+            'slug',
         ]);
 
-        $restaurant->update($validated);
+        $this->updateRestaurant->update($request->validated(), $restaurant);
+
+        $fresh = $restaurant->fresh();
 
         $this->auditLogService->record(
-            'settings.updated',
-            $restaurant,
+            'restaurant.updated',
+            $fresh,
             $old,
-            $restaurant->only(array_keys($old)),
+            $fresh->only(array_keys($old)),
             $request->user(),
         );
 
         return redirect()
-            ->route('admin.settings.index')
+            ->route('admin.restaurant.show')
             ->with('status', __('Restaurant settings updated.'));
     }
 

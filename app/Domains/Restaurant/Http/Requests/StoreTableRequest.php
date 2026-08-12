@@ -25,6 +25,7 @@ class StoreTableRequest extends FormRequest
                 Rule::unique('dining_tables', 'table_number')->where('branch_id', $branch?->id),
             ],
             'seats_count' => ['required', 'integer', 'min:1', 'max:50'],
+            'status_reason' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

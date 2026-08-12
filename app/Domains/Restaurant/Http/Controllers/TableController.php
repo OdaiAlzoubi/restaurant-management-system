@@ -3,22 +3,22 @@
 namespace App\Domains\Restaurant\Http\Controllers;
 
 use App\Domains\Restaurant\Actions\CreateTableAction;
-use App\Domains\Restaurant\Actions\DeactivateTableAction;
-use App\Domains\Restaurant\Actions\RegenerateTableQrAction;
+use App\Domains\Restaurant\Actions\UpdateTableAction;
+use App\Domains\Restaurant\Actions\UpdateTableStatusAction;
 use App\Domains\Restaurant\Http\Requests\StoreTableRequest;
+use App\Domains\Restaurant\Http\Requests\UpdateTableRequest;
 use App\Domains\Restaurant\Models\Branch;
 use App\Domains\Restaurant\Models\DiningTable;
 use App\Domains\Restaurant\Repositories\TableRepositoryInterface;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
 
 class TableController extends Controller
 {
     public function __construct(
         private TableRepositoryInterface $tables,
         private CreateTableAction $createTable,
-        private RegenerateTableQrAction $regenerateQr,
-        private DeactivateTableAction $deactivateTable,
+        private UpdateTableAction $updateTable,
+        private UpdateTableStatusAction $updateTableStatus,
     ) {}
 
     public function index(Branch $branch)
@@ -33,13 +33,15 @@ class TableController extends Controller
 
     public function create(Branch $branch)
     {
-        $this->authorize('create', DiningTable::class);
+        $this->authorize('create', [DiningTable::class, $branch]);
 
         return view('admin.tables.create', ['branch' => $branch]);
     }
 
     public function store(StoreTableRequest $request, Branch $branch)
     {
+        $this->authorize('create', [DiningTable::class, $branch]);
+
         $table = $this->createTable->create($request->validated(), $branch);
 
         return redirect()
@@ -47,36 +49,46 @@ class TableController extends Controller
             ->with('status', __('Table :number created successfully.', ['number' => $table->table_number]));
     }
 
-    public function regenerateQr(DiningTable $table)
+    public function edit(DiningTable $table)
     {
-        $this->authorize('regenerate', $table);
+        $this->authorize('update', $table);
 
-        $this->regenerateQr->regenerate($table);
+        return view('admin.tables.edit', [
+            'table' => $table,
+            'branch' => $table->branch,
+        ]);
+    }
+
+    public function update(UpdateTableRequest $request, DiningTable $table)
+    {
+        $this->authorize('update', $table);
+
+        $this->updateTable->update($request->validated(), $table);
 
         return redirect()
             ->route('admin.tables.index', $table->branch)
-            ->with('status', __('QR code regenerated for table :number.', ['number' => $table->table_number]));
+            ->with('status', __('Table :number updated successfully.', ['number' => $table->table_number]));
+    }
+
+    public function activate(DiningTable $table)
+    {
+        $this->authorize('updateStatus', $table);
+
+        $this->updateTableStatus->run($table, 'available');
+
+        return redirect()
+            ->route('admin.tables.index', $table->branch)
+            ->with('status', __('Table :number activated.', ['number' => $table->table_number]));
     }
 
     public function deactivate(DiningTable $table)
     {
-        $this->authorize('delete', $table);
+        $this->authorize('updateStatus', $table);
 
-        $this->deactivateTable->deactivate($table);
+        $this->updateTableStatus->run($table, 'inactive');
 
         return redirect()
             ->route('admin.tables.index', $table->branch)
             ->with('status', __('Table :number deactivated.', ['number' => $table->table_number]));
-    }
-
-    public function qr(DiningTable $table)
-    {
-        $this->authorize('view', $table);
-
-        abort_unless($table->qr_image_path, 404);
-
-        return Storage::disk('public')->response($table->qr_image_path, 'qr.png', [
-            'Content-Type' => 'image/png',
-        ]);
     }
 }

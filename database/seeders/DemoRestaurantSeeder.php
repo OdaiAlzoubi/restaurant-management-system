@@ -27,6 +27,7 @@ class DemoRestaurantSeeder extends Seeder
         $branch = $restaurant->branches()->where('name->en', 'Downtown')->first()
             ?? $restaurant->branches()->create([
                 'name' => ['en' => 'Downtown', 'ar' => 'وسط البلد'],
+                'code' => 'BRN-001',
                 'address' => '1 Main Street',
                 'phone' => '+1 555-0100',
                 'timezone' => 'UTC',

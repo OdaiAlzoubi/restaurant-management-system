@@ -26,6 +26,7 @@ class CreateBranchAction
         return $this->branches->create([
             'restaurant_id' => $restaurant->id,
             'name' => $data['name'],
+            'code' => $data['code'] ?? null,
             'address' => $data['address'] ?? null,
             'phone' => $data['phone'] ?? null,
             'timezone' => $data['timezone'] ?? 'UTC',
