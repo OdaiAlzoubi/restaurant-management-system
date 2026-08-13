@@ -7,33 +7,43 @@ use App\Shared\Models\User;
 
 class MenuItemPolicy
 {
-    public function viewAny(User $user): bool
+    public function viewAny(User $actor): bool
     {
-        return $user->hasPermissionTo('manage-menu');
+        return $actor->can('view-menu');
     }
 
-    public function view(User $user, MenuItem $item): bool
+    public function view(User $actor, MenuItem $item): bool
     {
-        return $this->viewAny($user);
+        return $actor->can('view-menu') && $actor->restaurant_id === $item->restaurant_id;
     }
 
-    public function create(User $user): bool
+    public function create(User $actor): bool
     {
-        return $this->viewAny($user);
+        return $actor->can('manage-menu');
     }
 
-    public function update(User $user, MenuItem $item): bool
+    public function update(User $actor, MenuItem $item): bool
     {
-        return $this->viewAny($user);
+        return $actor->can('manage-menu') && $actor->restaurant_id === $item->restaurant_id;
     }
 
-    public function delete(User $user, MenuItem $item): bool
+    public function delete(User $actor, MenuItem $item): bool
     {
-        return $this->viewAny($user);
+        return $actor->can('manage-menu') && $actor->restaurant_id === $item->restaurant_id;
     }
 
-    public function toggle(User $user, MenuItem $item): bool
+    public function move(User $actor, MenuItem $item): bool
     {
-        return $this->viewAny($user);
+        return $actor->can('manage-menu') && $actor->restaurant_id === $item->restaurant_id;
+    }
+
+    public function toggleActive(User $actor, MenuItem $item): bool
+    {
+        return $actor->can('manage-menu') && $actor->restaurant_id === $item->restaurant_id;
+    }
+
+    public function toggleAvailability(User $actor, MenuItem $item): bool
+    {
+        return $actor->can('manage-menu') && $actor->restaurant_id === $item->restaurant_id;
     }
 }
