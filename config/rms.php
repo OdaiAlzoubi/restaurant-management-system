@@ -20,4 +20,9 @@ return [
         'format' => 'png',
     ],
 
+    'locales' => [
+        'supported' => ['en', 'ar'],
+        'default' => 'en',
+    ],
+
 ];
