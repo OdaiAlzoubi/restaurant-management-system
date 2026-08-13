@@ -31,7 +31,7 @@ class QrScanController extends Controller
         );
 
         return response()
-            ->redirectToRoute('public.menu')
+            ->redirectToRoute('menu.public', ['branch' => $table->branch_id])
             ->cookie($this->makeSessionCookie($rawToken));
     }
 

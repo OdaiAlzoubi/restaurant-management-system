@@ -2,29 +2,24 @@
 
 namespace App\Domains\Menu\Http\Controllers;
 
-use App\Domains\Menu\Services\MenuAvailabilityService;
-use App\Domains\Restaurant\Models\Restaurant;
+use App\Domains\Menu\Services\PublicMenuQueryService;
+use App\Domains\Restaurant\Models\Branch;
 use App\Http\Controllers\Controller;
+use Illuminate\View\View;
 
 class PublicMenuController extends Controller
 {
-    public function __construct(private MenuAvailabilityService $menu) {}
+    public function __construct(private PublicMenuQueryService $menu) {}
 
-    public function index()
+    public function show(Branch $branch): View
     {
-        $restaurant = Restaurant::query()->orderBy('id')->first();
-
-        if ($restaurant === null) {
+        if (! $branch->is_active) {
             abort(404);
         }
 
-        $items = $this->menu->availableItemsForRestaurant($restaurant->id);
-        $categories = $items->groupBy('menu_category_id');
-
-        return view('public.menu.index', [
-            'restaurant' => $restaurant,
-            'categories' => $categories,
-            'items' => $items,
+        return view('menu.public', [
+            'branch' => $branch,
+            'categories' => $this->menu->forBranch($branch, app()->getLocale()),
         ]);
     }
 }
