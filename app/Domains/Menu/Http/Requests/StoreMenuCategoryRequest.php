@@ -5,7 +5,7 @@ namespace App\Domains\Menu\Http\Requests;
 use App\Domains\Menu\Models\MenuCategory;
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreCategoryRequest extends FormRequest
+class StoreMenuCategoryRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -16,8 +16,8 @@ class StoreCategoryRequest extends FormRequest
     {
         return [
             'name' => ['required', 'array'],
-            'name.en' => ['required', 'string', 'max:255'],
-            'name.ar' => ['nullable', 'string', 'max:255'],
+            'name.en' => ['required', 'string', 'max:150'],
+            'name.ar' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'array'],
             'description.en' => ['nullable', 'string', 'max:1000'],
             'description.ar' => ['nullable', 'string', 'max:1000'],

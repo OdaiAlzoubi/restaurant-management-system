@@ -2,21 +2,32 @@
 
 namespace App\Domains\Menu\Actions;
 
+use App\Domains\Menu\DTOs\MenuCategoryDTO;
 use App\Domains\Menu\Models\MenuCategory;
-use App\Domains\Menu\Repositories\MenuCategoryRepositoryInterface;
+use App\Shared\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class CreateMenuCategoryAction
 {
-    public function __construct(private MenuCategoryRepositoryInterface $categories) {}
-
-    public function create(array $data, int $restaurantId): MenuCategory
+    public function create(User $actor, MenuCategoryDTO $dto): MenuCategory
     {
-        return $this->categories->create([
+        Gate::forUser($actor)->authorize('create', MenuCategory::class);
+
+        $restaurantId = $actor->restaurant_id ?? $dto->restaurantId;
+
+        return MenuCategory::create([
             'restaurant_id' => $restaurantId,
-            'name' => $data['name'],
-            'description' => $data['description'] ?? [],
-            'sort_order' => $data['sort_order'] ?? 0,
-            'is_active' => $data['is_active'] ?? true,
+            'name' => $dto->name,
+            'description' => $dto->description,
+            'sort_order' => $this->nextSortOrder($restaurantId),
+            'is_active' => $dto->isActive,
         ]);
+    }
+
+    private function nextSortOrder(int $restaurantId): int
+    {
+        return (int) MenuCategory::query()
+            ->where('restaurant_id', $restaurantId)
+            ->max('sort_order') + 1;
     }
 }

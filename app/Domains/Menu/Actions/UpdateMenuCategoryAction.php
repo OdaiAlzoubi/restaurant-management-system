@@ -2,30 +2,23 @@
 
 namespace App\Domains\Menu\Actions;
 
+use App\Domains\Menu\DTOs\MenuCategoryDTO;
 use App\Domains\Menu\Models\MenuCategory;
-use App\Domains\Menu\Repositories\MenuCategoryRepositoryInterface;
+use App\Shared\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class UpdateMenuCategoryAction
 {
-    public function __construct(private MenuCategoryRepositoryInterface $categories) {}
-
-    public function update(MenuCategory $category, array $data): MenuCategory
+    public function update(User $actor, MenuCategory $category, MenuCategoryDTO $dto): MenuCategory
     {
-        $attributes = [];
+        Gate::forUser($actor)->authorize('update', $category);
 
-        if (isset($data['name'])) {
-            $attributes['name'] = $data['name'];
-        }
-        if (array_key_exists('description', $data)) {
-            $attributes['description'] = $data['description'];
-        }
-        if (array_key_exists('sort_order', $data)) {
-            $attributes['sort_order'] = $data['sort_order'];
-        }
-        if (array_key_exists('is_active', $data)) {
-            $attributes['is_active'] = $data['is_active'];
-        }
+        $category->update([
+            'name' => $dto->name,
+            'description' => $dto->description,
+            'is_active' => $dto->isActive,
+        ]);
 
-        return $this->categories->update($category, $attributes);
+        return $category;
     }
 }
