@@ -20,7 +20,7 @@ beforeEach(function () {
 
 function rmsQrCookie(DiningTable $table): string
 {
-    $response = test()->get(route('qr.scan', $table->qr_token))->assertRedirect(route('public.menu'));
+    $response = test()->get(route('qr.scan', $table->qr_token))->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
 
     $value = $response->getCookie(QrSession::SESSION_COOKIE)->getValue();
 
@@ -49,7 +49,7 @@ it('mints a session and issues a hashed-at-rest cookie on scan', function () {
     $table = DiningTable::first();
 
     $response = $this->get(route('qr.scan', $table->qr_token))
-        ->assertRedirect(route('public.menu'));
+        ->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
 
     $raw = $response->getCookie(QrSession::SESSION_COOKIE)->getValue();
 
@@ -70,7 +70,7 @@ it('reuses the existing session for the same client token', function () {
 
     $this->withCookie(QrSession::SESSION_COOKIE, $raw)
         ->get(route('qr.scan', $table->qr_token))
-        ->assertRedirect(route('public.menu'));
+        ->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
 
     expect(QrSession::where('dining_table_id', $table->id)->count())->toBe(1);
 });
@@ -144,7 +144,7 @@ it('removes the session cookie when re-scanning after closure mints a new sessio
 
     $response = $this->withCookie(QrSession::SESSION_COOKIE, $raw)
         ->get(route('qr.scan', $table->qr_token))
-        ->assertRedirect(route('public.menu'));
+        ->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
 
     $newRaw = $response->getCookie(QrSession::SESSION_COOKIE)->getValue();
 

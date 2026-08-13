@@ -46,6 +46,7 @@ class MenuItemImageService
      */
     public function replace(MenuItem $item, UploadedFile $file, int $restaurantId): string
     {
+        $oldPath = $item->getOriginal('image_path');
         $newPath = $this->store($file, $restaurantId);
 
         try {
@@ -56,7 +57,7 @@ class MenuItemImageService
             throw $e;
         }
 
-        $this->delete($item->getOriginal('image_path'));
+        $this->delete($oldPath);
 
         return $newPath;
     }

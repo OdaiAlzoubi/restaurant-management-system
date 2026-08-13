@@ -46,7 +46,8 @@ it('stores the url prefix locale in the session', function () {
 });
 
 it('keeps public customer routes unprefixed', function () {
-    $this->get('/menu')->assertStatus(302);
+    $this->get('/menu')->assertNotFound();
+    $this->get('/menu/some-slug')->assertNotFound();
     $this->get('/qr/some-token')->assertNotFound();
 });
 

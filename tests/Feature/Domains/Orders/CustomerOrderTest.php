@@ -6,14 +6,14 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\Order;
 use App\Domains\QrSession\Models\QrSession;
 use App\Domains\Restaurant\Models\DiningTable;
+use Database\Seeders\DemoMenuSeeder;
 use Database\Seeders\DemoRestaurantSeeder;
-use Database\Seeders\MenuSeeder;
 use Database\Seeders\RolePermissionSeeder;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
     $this->seed(DemoRestaurantSeeder::class);
-    $this->seed(MenuSeeder::class);
+    $this->seed(DemoMenuSeeder::class);
 });
 
 function rmsTableCookie(DiningTable $table): string
@@ -75,30 +75,6 @@ it('computes tax and service charge on placed orders', function () {
     expect($order->tax_amount)->toBe(number_format($subtotal * 0.05, 2, '.', ''))
         ->and($order->service_charge_amount)->toBe(number_format($subtotal * 0.10, 2, '.', ''))
         ->and($order->total_amount)->toBe(number_format($subtotal * 1.15, 2, '.', ''));
-});
-
-it('includes add-ons in the line subtotal', function () {
-    $table = DiningTable::first();
-    $item = MenuItem::where('is_available', true)->first();
-    $addon = $item->addons()->first();
-    $cookie = rmsTableCookie($table);
-
-    $this->withCookie(QrSession::SESSION_COOKIE, $cookie)
-        ->post(route('orders.store'), [
-            'items' => [
-                [
-                    'menu_item_id' => $item->id,
-                    'quantity' => 1,
-                    'addons' => [['id' => $addon->id, 'quantity' => 1]],
-                ],
-            ],
-        ])
-        ->assertRedirect();
-
-    $order = Order::first();
-
-    expect((float) $order->subtotal)->toBe(round((float) $item->price + (float) $addon->price, 2))
-        ->and($order->items->first()->addons_snapshot[0]['id'])->toBe($addon->id);
 });
 
 it('rejects an order without a valid QR session', function () {

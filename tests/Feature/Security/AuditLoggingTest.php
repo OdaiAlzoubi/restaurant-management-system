@@ -19,14 +19,14 @@ use App\Domains\Restaurant\Models\Branch;
 use App\Domains\Restaurant\Models\DiningTable;
 use App\Domains\Restaurant\Models\Restaurant;
 use App\Shared\Models\User;
+use Database\Seeders\DemoMenuSeeder;
 use Database\Seeders\DemoRestaurantSeeder;
-use Database\Seeders\MenuSeeder;
 use Database\Seeders\RolePermissionSeeder;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
     $this->seed(DemoRestaurantSeeder::class);
-    $this->seed(MenuSeeder::class);
+    $this->seed(DemoMenuSeeder::class);
 });
 
 function rmsAuditActor(string $role): User

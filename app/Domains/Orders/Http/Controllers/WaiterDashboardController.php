@@ -2,7 +2,7 @@
 
 namespace App\Domains\Orders\Http\Controllers;
 
-use App\Domains\Menu\Services\MenuAvailabilityService;
+use App\Domains\Menu\Models\MenuItem;
 use App\Domains\Orders\Actions\AddItemsToOrderAction;
 use App\Domains\Orders\Actions\ServeOrderAction;
 use App\Domains\Orders\DTOs\OrderItemDTO;
@@ -21,16 +21,23 @@ class WaiterDashboardController extends Controller
     public function __construct(
         private AddItemsToOrderAction $addItems,
         private ServeOrderAction $serve,
-        private MenuAvailabilityService $menu,
     ) {}
 
     public function index(): View
     {
         $this->authorize('viewAny', Order::class);
 
+        $restaurantId = $this->resolveRestaurant(Auth::user())->id;
+
         return view('waiter.dashboard', [
             'tables' => $this->tablesForUser(Auth::user()),
-            'menuItems' => $this->menu->availableItemsForRestaurant($this->resolveRestaurant(Auth::user())->id),
+            'menuItems' => MenuItem::query()
+                ->where('restaurant_id', $restaurantId)
+                ->where('is_active', true)
+                ->where('is_available', true)
+                ->whereHas('category', fn ($query) => $query->where('is_active', true))
+                ->orderBy('name->en')
+                ->get(),
         ]);
     }
 

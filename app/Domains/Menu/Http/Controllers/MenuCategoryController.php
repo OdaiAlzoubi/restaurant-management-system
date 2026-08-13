@@ -67,7 +67,10 @@ class MenuCategoryController extends Controller
         $update->update(
             $request->user(),
             $category,
-            MenuCategoryDTO::fromArray($request->validated()),
+            MenuCategoryDTO::fromArray([
+                ...$request->validated(),
+                'restaurant_id' => $this->restaurantId($request->user()),
+            ]),
         );
 
         return redirect()

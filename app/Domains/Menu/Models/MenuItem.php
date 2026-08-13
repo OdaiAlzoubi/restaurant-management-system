@@ -28,6 +28,7 @@ class MenuItem extends Model
         'is_active',
         'is_available',
         'sort_order',
+        'image_path',
     ];
 
     public function restaurant(): BelongsTo
