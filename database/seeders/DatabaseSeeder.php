@@ -18,8 +18,6 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoRestaurantSeeder::class);
 
         $this->scopeDemoUsersToRestaurant();
-
-        $this->call(MenuSeeder::class);
     }
 
     private function scopeDemoUsersToRestaurant(): void
