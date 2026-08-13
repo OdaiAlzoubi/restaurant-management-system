@@ -67,7 +67,10 @@ class MenuItemController extends Controller
     {
         $item = $create->create(
             $request->user(),
-            MenuItemDTO::fromArray($request->validated()),
+            MenuItemDTO::fromArray([
+                ...$request->validated(),
+                'restaurant_id' => $this->restaurantId($request->user()),
+            ]),
             $request->file('image'),
         );
 
@@ -92,7 +95,10 @@ class MenuItemController extends Controller
         $update->update(
             $request->user(),
             $item,
-            MenuItemDTO::fromArray($request->validated()),
+            MenuItemDTO::fromArray([
+                ...$request->validated(),
+                'restaurant_id' => $this->restaurantId($request->user()),
+            ]),
             $request->file('image'),
             (bool) $request->boolean('remove_image'),
         );

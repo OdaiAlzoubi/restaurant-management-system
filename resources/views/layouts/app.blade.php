@@ -28,10 +28,10 @@
                             <a class="nav-link active" href="{{ \App\Domains\Auth\Support\HomeRouteResolver::resolve(Auth::user()) }}">{{ __('nav.dashboard') }}</a>
                         </li>
                     @endauth
-                    @can('manage-menu')
-                        @if (Route::has('admin.menu.index'))
+                    @can('view-menu')
+                        @if (Route::has('menu.categories.index'))
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('admin.menu.index') }}">{{ __('nav.menu') }}</a>
+                                <a class="nav-link" href="{{ route('menu.categories.index') }}">{{ __('nav.menu') }}</a>
                             </li>
                         @endif
                     @endcan

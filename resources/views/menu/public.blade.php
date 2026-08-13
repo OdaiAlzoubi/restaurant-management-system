@@ -1,66 +1,67 @@
 @extends('layouts.app')
 
-@section('title', $restaurant->getTranslation('name', app()->getLocale()))
+@php
+    $locale = app()->getLocale();
+    $branchName = $branch->getTranslations('name')[$locale]
+        ?? ($branch->getTranslations('name')['en'] ?? 'Menu');
+    $currency = $branch->restaurant->currency_code;
+@endphp
+
+@section('title', $branchName)
 
 @section('content')
-    <div class="text-center py-5">
-        <h1 class="display-5 fw-bold">{{ $restaurant->getTranslation('name', app()->getLocale(), false) }}</h1>
-        @if ($restaurant->logo_path)
-            <img src="{{ Storage::url($restaurant->logo_path) }}" class="mt-2" style="max-height: 90px" alt="{{ __('public-menu.logo_alt') }}">
+    <div class="text-center py-4">
+        <h1 class="display-5 fw-bold">{{ $branchName }}</h1>
+        @if ($branch->address)
+            <p class="text-muted mb-0">{{ $branch->address }}</p>
         @endif
     </div>
 
-    <div class="container pb-5" id="menu-app">
-        @forelse ($categories as $categoryId => $categoryItems)
-            @php
-                $category = $categoryItems->first()->category;
-            @endphp
+    <div class="pb-5" id="menu-app" data-currency="{{ $currency }}" data-locale="{{ $locale }}">
+        @forelse ($categories as $category)
             <section class="mb-5">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <h2 class="h4 mb-0">{{ $category->getTranslation('name', app()->getLocale(), false) }}</h2>
+                    <h2 class="h4 mb-0">{{ $category->getTranslation('name', $locale) }}</h2>
                     <div class="flex-grow-1" style="border-bottom: 1px dashed #dee2e6"></div>
                 </div>
 
                 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                    @foreach ($categoryItems as $item)
+                    @foreach ($category->items as $item)
+                        @php
+                            $unavailable = ! $item->isAvailableFor($branch);
+                            $description = $item->getTranslations('description')[$locale] ?? null;
+                        @endphp
                         <div class="col">
                             <div class="card h-100 shadow-sm menu-card"
-                                data-item="{{ $item->id }}"
-                                data-price="{{ (float) $item->price }}"
-                                data-name="{{ $item->getTranslation('name', app()->getLocale(), false) }}">
+                                 data-item="{{ $item->id }}"
+                                 data-price="{{ $item->effectivePrice($branch) }}"
+                                 data-name="{{ $item->getTranslation('name', $locale) }}">
                                 @if ($item->image_path)
-                                    <img src="{{ Storage::url($item->image_path) }}" class="card-img-top" style="height: 180px; object-fit: cover"
-                                        alt="{{ $item->name }}">
+                                    <img src="{{ Storage::url($item->image_path) }}" class="card-img-top"
+                                         style="height: 180px; object-fit: cover"
+                                         alt="{{ $item->getTranslation('name', $locale) }}">
                                 @else
                                     <div class="card-img-top bg-light d-flex align-items-center justify-content-center text-muted" style="height: 180px">
                                         <i class="bi bi-egg-fried fs-1"></i>
                                     </div>
                                 @endif
                                 <div class="card-body d-flex flex-column">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <h5 class="card-title mb-0">{{ $item->getTranslation('name', app()->getLocale(), false) }}</h5>
-                                        <span class="badge bg-success fs-6">
-                                            ${{ number_format((float) $item->price, 2) }}
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <h5 class="card-title mb-0">{{ $item->getTranslation('name', $locale) }}</h5>
+                                        <span class="badge {{ $unavailable ? 'bg-secondary' : 'bg-success' }} fs-6">
+                                            {{ \App\Shared\Helpers\MoneyHelper::formatMoney((float) $item->effectivePrice($branch), $currency) }}
                                         </span>
                                     </div>
-                                    @if ($item->getTranslation('description', app()->getLocale(), false))
-                                        <p class="card-text text-muted small mt-2">
-                                            {{ $item->getTranslation('description', app()->getLocale(), false) }}
-                                        </p>
+
+                                    @if ($description)
+                                        <p class="card-text text-muted small mt-2">{{ $description }}</p>
                                     @endif
 
-                                    @if ($item->addons->isNotEmpty())
+                                    @if ($unavailable)
                                         <div class="mt-2">
-                                            <span class="text-muted small">{{ __('public-menu.addons') }}</span>
-                                            <div class="d-flex flex-wrap gap-1">
-                                                @foreach ($item->addons as $addon)
-                                                    <label class="badge bg-light text-dark border addon-label" style="cursor: pointer" data-price="{{ (float) $addon->price }}">
-                                                        <input type="checkbox" class="form-check-input addon-check" value="{{ $addon->id }}">
-                                                        {{ $addon->getTranslation('name', app()->getLocale(), false) }}
-                                                        (+${{ number_format((float) $addon->price, 2) }})
-                                                    </label>
-                                                @endforeach
-                                            </div>
+                                            <span class="badge text-bg-warning">
+                                                <i class="bi bi-hourglass-split me-1"></i>{{ __('public-menu.currently_unavailable') }}
+                                            </span>
                                         </div>
                                     @endif
 
@@ -70,7 +71,7 @@
                                             <input type="number" class="form-control text-center qty-input" value="1" min="1" max="50" readonly>
                                             <button class="btn btn-outline-secondary qty-plus" type="button">+</button>
                                         </div>
-                                        <button class="btn btn-primary btn-sm flex-grow-1 add-to-cart" type="button">
+                                        <button class="btn btn-primary btn-sm flex-grow-1 add-to-cart" type="button" @disabled($unavailable)>
                                             <i class="bi bi-cart-plus me-1"></i>{{ __('public-menu.add') }}
                                         </button>
                                     </div>
@@ -96,7 +97,7 @@
             <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
                 <i class="bi bi-cart3 me-1"></i>{{ __('public-menu.cart') }}<span id="cart-count">0</span>)
             </button>
-            <span class="text-white fw-bold" id="cart-total">$0.00</span>
+            <span class="text-white fw-bold" id="cart-total">0</span>
         </div>
     </div>
 
@@ -114,7 +115,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <span class="text-muted">{{ __('common.total') }}</span>
-                    <div class="fs-4 fw-bold" id="cart-total-big">$0.00</div>
+                    <div class="fs-4 fw-bold" id="cart-total-big">0</div>
                 </div>
                 <button class="btn btn-success btn-lg" id="place-order-btn" type="button">
                     <i class="bi bi-check2-circle me-1"></i>{{ __('public-menu.place_order') }}
@@ -129,7 +130,11 @@
         (function () {
             const cart = new Map();
 
-            const fmt = (n) => '$' + n.toFixed(2);
+            const root = document.getElementById('menu-app');
+            const currency = root.dataset.currency || 'USD';
+            const locale = root.dataset.locale || 'en';
+            const fmt = new Intl.NumberFormat(locale, { style: 'currency', currency });
+            const money = (n) => fmt.format(n);
 
             function cardOf(el) {
                 return el.closest('.menu-card');
@@ -137,7 +142,7 @@
 
             function entryOf(itemId) {
                 if (!cart.has(itemId)) {
-                    cart.set(itemId, { qty: 0, addons: [] });
+                    cart.set(itemId, { qty: 0 });
                 }
                 return cart.get(itemId);
             }
@@ -145,11 +150,7 @@
             function lineTotal(itemId) {
                 const card = document.querySelector(`.menu-card[data-item="${itemId}"]`);
                 const entry = cart.get(itemId);
-                let total = parseFloat(card.dataset.price) * entry.qty;
-                card.querySelectorAll('.addon-check:checked').forEach((box) => {
-                    total += parseFloat(box.closest('.addon-label').dataset.price);
-                });
-                return total;
+                return parseFloat(card.dataset.price) * entry.qty;
             }
 
             function render() {
@@ -167,7 +168,7 @@
                     row.innerHTML = `
                         <div>
                             <div class="fw-semibold">${card.dataset.name} &times; ${entry.qty}</div>
-                            <div class="small text-muted">${fmt(lineTotal(itemId))}</div>
+                            <div class="small text-muted">${money(lineTotal(itemId))}</div>
                         </div>
                         <div class="btn-group btn-group-sm">
                             <button class="btn btn-outline-secondary row-minus" type="button" data-item="${itemId}">-</button>
@@ -177,8 +178,8 @@
                 });
 
                 document.getElementById('cart-count').textContent = count;
-                document.getElementById('cart-total').textContent = fmt(total);
-                document.getElementById('cart-total-big').textContent = fmt(total);
+                document.getElementById('cart-total').textContent = money(total);
+                document.getElementById('cart-total-big').textContent = money(total);
                 document.getElementById('cart-bar').classList.toggle('d-none', count === 0);
             }
 
@@ -198,15 +199,11 @@
 
             document.querySelectorAll('.add-to-cart').forEach((btn) => {
                 btn.addEventListener('click', () => {
+                    if (btn.disabled) return;
                     const card = cardOf(btn);
                     const entry = entryOf(card.dataset.item);
-                    const addons = [];
-                    card.querySelectorAll('.addon-check:checked').forEach((box) => {
-                        addons.push(parseInt(box.value, 10));
-                    });
                     const qty = parseInt(card.querySelector('.qty-input').value, 10) || 1;
-                    const addonSet = new Set([...entry.addons, ...addons]);
-                    cart.set(card.dataset.item, { qty: entry.qty + qty, addons: [...addonSet] });
+                    cart.set(card.dataset.item, { qty: entry.qty + qty });
                     render();
                 });
             });
@@ -230,9 +227,6 @@
                     payload.push({
                         menu_item_id: parseInt(itemId, 10),
                         quantity: entry.qty,
-                        addons: entry.addons.length
-                            ? entry.addons.map((id) => ({ id, quantity: 1 }))
-                            : null,
                     });
                 });
                 document.getElementById('items-payload').value = JSON.stringify(payload);
@@ -252,9 +246,6 @@
             bottom: 0;
             background: #212529;
             z-index: 1030;
-        }
-        .addon-check {
-            margin-top: 0;
         }
     </style>
 @endpush

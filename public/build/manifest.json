@@ -56,5 +56,11 @@
       "assets/app-CqLr8KVv.css",
       "assets/app-BruPCpPp.css"
     ]
+  },
+  "resources/js/menu.js": {
+    "file": "assets/menu-DbpJdZvy.js",
+    "name": "menu",
+    "src": "resources/js/menu.js",
+    "isEntry": true
   }
 }

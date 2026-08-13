@@ -39,7 +39,7 @@
                     <span id="order-total">${{ number_format((float) $order->total_amount, 2) }}</span>
                 </div>
 
-                <a href="{{ route('public.menu') }}" class="btn btn-outline-primary mt-4 w-100">
+                <a href="{{ route('menu.public', ['branch' => $order->branch_id]) }}" class="btn btn-outline-primary mt-4 w-100">
                     <i class="bi bi-plus-circle me-1"></i>{{ __('orders.order_more') }}
                 </a>
             </div>
