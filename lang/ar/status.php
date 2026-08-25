@@ -3,6 +3,8 @@
 return [
     'active' => 'نشط',
     'inactive' => 'غير نشط',
+    'expired' => 'منتهية',
+    'closed' => 'مغلقة',
     'available' => 'متاح',
     'unavailable' => 'غير متاح',
     'occupied' => 'مشغولة',

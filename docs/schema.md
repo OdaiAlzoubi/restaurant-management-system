@@ -121,17 +121,33 @@ Indexes: `INDEX(menu_category_id, is_available)`
 | Column | Type | Constraints |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK |
+| restaurant_id | BIGINT UNSIGNED | FK → restaurants.id, RESTRICT (Phase-4, backfilled from the table) |
+| branch_id | BIGINT UNSIGNED | FK → branches.id, RESTRICT (Phase-4, backfilled from the table) |
 | dining_table_id | BIGINT UNSIGNED | FK → dining_tables.id |
-| session_token | VARCHAR(100) | **unique, not null** — cryptographically random per-visit token, stored client-side (cookie), never the same as `qr_token` |
+| session_token | VARCHAR(64) | nullable since Phase-4 (legacy single-token column deprecated by `qr_session_tokens`; unique index dropped) |
 | status | ENUM(`active`,`expired`,`closed`) | default `active` |
 | party_size | SMALLINT UNSIGNED | nullable |
 | ip_address | VARCHAR(45) | nullable |
 | user_agent | VARCHAR(255) | nullable |
 | expires_at | TIMESTAMP | not null |
 | closed_at | TIMESTAMP | nullable |
+| last_activity_at | TIMESTAMP | nullable (Phase-4, observability only, throttled write — never used for expiry) |
+| closed_by_user_id | BIGINT UNSIGNED | nullable, FK → users.id SET NULL (Phase-4, staff actor on manual closure) |
 | timestamps | | |
 
-Indexes: `UNIQUE(session_token)`, `INDEX(dining_table_id, status)`
+Indexes (Phase-4 state): `INDEX(dining_table_id, status)`, `INDEX(status, expires_at)`; legacy `UNIQUE(session_token)` removed.
+
+One shared session per table visit: every device that scans joins the same row with its own credential below. Create-or-join is serialized per table via a `DiningTable` row lock inside a transaction.
+
+## qr_session_tokens
+| Column | Type | Constraints |
+|---|---|---|
+| id | BIGINT UNSIGNED | PK |
+| qr_session_id | BIGINT UNSIGNED | FK → qr_sessions.id, cascade on delete |
+| token_hash | VARCHAR(64) | **unique, not null** — SHA-256 hex of the device's raw bearer token (raw token lives only in the `rms_qr_session` cookie, HttpOnly/SameSite=Lax/Secure-in-prod) |
+| created_at | TIMESTAMP | not null (no `updated_at` — rows are immutable) |
+
+Index: `UNIQUE(token_hash)` — this is the lookup key for every authenticated customer request.
 
 ## orders
 | Column | Type | Constraints |

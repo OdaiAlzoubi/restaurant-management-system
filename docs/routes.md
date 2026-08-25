@@ -10,7 +10,7 @@ Route files wrap definitions in `Route::middleware('web')->group(...)`.
 | Auth | `/auth/*` (login/logout/password/2FA via Fortify), `/admin/*` for user management | 1 |
 | Restaurant | `/admin/restaurant/*`, `/admin/branches/*`, `/admin/tables/*` | 2 |
 | Menu | `/admin/menu/*`, `/customer/menu` (public, QR-session-gated) | 3 |
-| QRSession | `/qr/{qr_token}` (scan endpoint, `throttle:qr-scan`) | 4 |
+| QRSession | `/qr/{qr_token}` (scan endpoint, `throttle:qr-scan`), `/customer/menu` (session-gated, Phase 4), `/admin/tables/{table}/session*` | 4 |
 | Orders | `/customer/menu/order`, `/customer/order/{order}` (tracking), `/waiter/*` | 5/7 |
 | Kitchen | `/kitchen` (board view + polling JSON endpoint) | 6 |
 | Payment | `/cashier/*` (payment), `/cashier/invoice/{order}` | 8 |
@@ -60,6 +60,18 @@ Policy authorizations (in controllers): `restaurant.view`/`restaurant.update` �
 activate/deactivate); table flows → `TablePolicy` (two-tier restaurant + branch
 scope; ability `regenerate` for QR rotation). Removed in 2R: `admin.settings.*`,
 `admin.tables.qr` (GET streaming), `admin.tables.regenerate-qr`.
+
+# QR Session routes — customer + staff (Phase 4)
+
+| Route name | Method | URI | Middleware / permission |
+|---|---|---|---|
+| `qr.scan` | GET | `/qr/{qr_token}` | `throttle:qr-scan`; resolves table (404 when unknown/inactive table or inactive branch/restaurant), joins-or-creates the table's shared session, sets the `rms_qr_session` cookie, redirects to `customer.menu` |
+| `session.expired` | GET | `/session-expired` | legacy standalone page (middleware now renders inline instead) |
+| `customer.menu` | GET | `/customer/menu` | `qr.session` (`EnsureValidQrSession`) — renders Phase 3's public menu for the session's branch; invalid/expired/closed sessions each render their own localized page |
+| `admin.tables.session.show` | GET | `/admin/tables/{table}/session` | `permission:view-tables` + `QrSessionPolicy@view` two-tier scope |
+| `admin.tables.session.close` | POST | `/admin/tables/{table}/session/close` | `permission:manage-tables` + `QrSessionPolicy@close` scope; idempotent, dispatches `QrSessionClosed` |
+
+No raw session ID ever appears in a staff URL — staff reach the current session through the table.
 
 # Laravel 13 notes
 

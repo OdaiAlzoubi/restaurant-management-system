@@ -9,7 +9,9 @@ interface QrSessionRepositoryInterface
 {
     public function find(int $id): ?QrSession;
 
-    public function findActive(string $hashedToken): ?QrSession;
+    public function findByTokenHash(string $tokenHash): ?QrSession;
+
+    public function latestSessionForTable(int $tableId): ?QrSession;
 
     public function findActiveForTable(int $tableId): ?QrSession;
 

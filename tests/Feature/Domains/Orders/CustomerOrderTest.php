@@ -9,6 +9,7 @@ use App\Domains\Restaurant\Models\DiningTable;
 use Database\Seeders\DemoMenuSeeder;
 use Database\Seeders\DemoRestaurantSeeder;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\View\View;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
@@ -80,10 +81,12 @@ it('computes tax and service charge on placed orders', function () {
 it('rejects an order without a valid QR session', function () {
     $item = MenuItem::where('is_available', true)->first();
 
-    $this->post(route('orders.store'), rmsValidItemPayload($item))
-        ->assertRedirect(route('session.expired'));
+    $response = $this->post(route('orders.store'), rmsValidItemPayload($item));
 
-    expect(Order::count())->toBe(0);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->getOriginalContent())->toBeInstanceOf(View::class)
+        ->and($response->getOriginalContent()->name())->toBe('customer.session-expired')
+        ->and(Order::count())->toBe(0);
 });
 
 it('rejects an order for an unavailable item', function () {

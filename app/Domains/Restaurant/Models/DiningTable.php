@@ -3,11 +3,14 @@
 namespace App\Domains\Restaurant\Models;
 
 use App\Domains\Orders\Models\Order;
+use App\Domains\QrSession\Enums\QrSessionStatus;
+use App\Domains\QrSession\Models\QrSession;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -38,6 +41,13 @@ class DiningTable extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function activeSession(): HasOne
+    {
+        return $this->hasOne(QrSession::class)
+            ->where('status', QrSessionStatus::Active)
+            ->where('expires_at', '>', now());
     }
 
     public function getLabelAttribute(): string

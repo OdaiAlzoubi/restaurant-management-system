@@ -2,37 +2,29 @@
 
 namespace App\Domains\QrSession\Http\Controllers;
 
+use App\Domains\QrSession\Actions\HandleQrScanAction;
+use App\Domains\QrSession\Enums\QrScanResultStatus;
 use App\Domains\QrSession\Models\QrSession;
-use App\Domains\QrSession\Services\QrSessionService;
-use App\Domains\Restaurant\Models\DiningTable;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 class QrScanController extends Controller
 {
-    public function __construct(private QrSessionService $sessions) {}
+    public function __construct(private HandleQrScanAction $scan) {}
 
-    public function scan(string $qrToken): Response
+    public function scan(Request $request, string $qrToken): Response
     {
-        $table = DiningTable::query()
-            ->where('qr_token', $qrToken)
-            ->where('status', '!=', 'inactive')
-            ->first();
+        $result = $this->scan->execute($qrToken, $request->cookie(QrSession::SESSION_COOKIE), $request);
 
-        if ($table === null) {
+        if ($result->status !== QrScanResultStatus::SessionReady || $result->rawToken === null) {
             abort(404);
         }
 
-        [$session, $rawToken] = $this->sessions->open(
-            $table,
-            request()->cookie(QrSession::SESSION_COOKIE),
-            request(),
-        );
-
         return response()
-            ->redirectToRoute('menu.public', ['branch' => $table->branch_id])
-            ->cookie($this->makeSessionCookie($rawToken));
+            ->redirectToRoute('customer.menu')
+            ->cookie($this->makeSessionCookie($result->rawToken));
     }
 
     public function expired()

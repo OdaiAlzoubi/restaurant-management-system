@@ -43,6 +43,34 @@ flows, RBAC (Spatie), translatable (en/ar) menu & names, audit logging.
 - **Tests:** 491 passed, 0 failed (1250→1243 assertions after the `manage-settings`
   matrix row removal). Run `vendor/bin/pint --test` and `php artisan test`.
 
+## Phase 4: QR scan → shared customer session → session-gated menu
+
+- **Scan joins-or-creates one shared session per table** (`ResolveOrCreateSessionAction`):
+  concurrent scans serialize on a `DiningTable::lockForUpdate()` row lock — never two
+  competing active sessions. Each device gets its own credential: a `Str::random(64)`
+  raw token stored only as SHA-256 in `qr_session_tokens` (`token_hash`, unique) and
+  delivered solely via the `rms_qr_session` cookie (HttpOnly, SameSite=Lax, Secure in
+  production). The raw token never appears in any URL, response body, or log line.
+- **Additive schema** — `qr_sessions` gains `restaurant_id`/`branch_id` (backfilled,
+  RESTRICT FKs), `last_activity_at`, `closed_by_user_id`; new `qr_session_tokens`
+  table. `qr_sessions.session_token` is deprecated/nullable.
+- **Lifecycle**: `active → expired | closed`. Lazy expiration flips stale rows on
+  access (`ValidateQrSessionAction`, typed exceptions); scheduled
+  `ExpireStaleQrSessionsJob` sweeps every 5 minutes and frees the table.
+- **Customer surface**: `/customer/menu` (`customer.menu`) renders Phase 3's public
+  menu behind the `qr.session` middleware; expired/closed/invalid sessions render
+  distinct localized pages inline (en/ar).
+- **Staff surface**: view/close a table's live session at
+  `/admin/tables/{table}/session` reusing the *existing* `view-tables`/
+  `manage-tables` permissions plus `QrSessionPolicy` (same two-tier restaurant +
+  branch scope as `TablePolicy`). Closure is idempotent and dispatches
+  `QrSessionClosed` (safe-fields log listener). No new permissions, no new rate
+  limiters, no password.confirm on close.
+- **Phase-8 seam**: payment completion can close a session by calling
+  `CloseQrSessionAction` / listening to `QrSessionClosed`.
+- **Tests:** full suite green (555 tests) including a cross-connection race test
+  proving duplicate sessions are impossible under simultaneous scans.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

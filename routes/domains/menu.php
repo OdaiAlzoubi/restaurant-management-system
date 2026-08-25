@@ -3,6 +3,7 @@
 use App\Domains\Menu\Http\Controllers\MenuCategoryController;
 use App\Domains\Menu\Http\Controllers\MenuItemController;
 use App\Domains\Menu\Http\Controllers\PublicMenuController;
+use App\Domains\QrSession\Http\Controllers\CustomerMenuController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('web')->group(function () {
     // Public menu — intentionally unauthenticated, branch-scoped (plan §18.2).
     Route::get('/menu/{branch}', [PublicMenuController::class, 'show'])->name('menu.public');
+
+    Route::get('/customer/menu', CustomerMenuController::class)->name('customer.menu')->middleware('qr.session');
 
     Route::group([
         'prefix' => localized_prefix(),

@@ -4,7 +4,9 @@ use App\Domains\Reporting\Models\AuditLog;
 
 return [
 
-    'qr_session_ttl_minutes' => 180,
+    'qr_session' => [
+        'ttl_minutes' => 180,
+    ],
 
     'order_number_prefix' => 'RMS',
 

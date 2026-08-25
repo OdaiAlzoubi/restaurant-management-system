@@ -1,16 +1,17 @@
 <?php
 
 use App\Domains\QrSession\Actions\CloseQrSessionAction;
+use App\Domains\QrSession\Enums\QrSessionStatus;
 use App\Domains\QrSession\Http\Middleware\EnsureValidQrSession;
 use App\Domains\QrSession\Models\QrSession;
 use App\Domains\Restaurant\Models\DiningTable;
 use Database\Seeders\DemoRestaurantSeeder;
 use Database\Seeders\RolePermissionSeeder;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\View\View;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
@@ -20,7 +21,7 @@ beforeEach(function () {
 
 function rmsQrCookie(DiningTable $table): string
 {
-    $response = test()->get(route('qr.scan', $table->qr_token))->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
+    $response = test()->get(route('qr.scan', $table->qr_token))->assertRedirect(route('customer.menu'));
 
     $value = $response->getCookie(QrSession::SESSION_COOKIE)->getValue();
 
@@ -49,7 +50,7 @@ it('mints a session and issues a hashed-at-rest cookie on scan', function () {
     $table = DiningTable::first();
 
     $response = $this->get(route('qr.scan', $table->qr_token))
-        ->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
+        ->assertRedirect(route('customer.menu'));
 
     $raw = $response->getCookie(QrSession::SESSION_COOKIE)->getValue();
 
@@ -58,9 +59,9 @@ it('mints a session and issues a hashed-at-rest cookie on scan', function () {
     $session = QrSession::where('dining_table_id', $table->id)->first();
 
     expect($session)->not->toBeNull()
-        ->and($session->status)->toBe('active')
-        ->and($session->session_token)->not->toBe($raw)
-        ->and($session->session_token)->toBe(hash('sha256', $raw))
+        ->and($session->status)->toBe(QrSessionStatus::Active)
+        ->and($session->tokens()->count())->toBe(1)
+        ->and($session->tokens()->first()->token_hash)->toBe(hash('sha256', $raw))
         ->and($table->refresh()->status)->toBe('occupied');
 });
 
@@ -70,7 +71,7 @@ it('reuses the existing session for the same client token', function () {
 
     $this->withCookie(QrSession::SESSION_COOKIE, $raw)
         ->get(route('qr.scan', $table->qr_token))
-        ->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
+        ->assertRedirect(route('customer.menu'));
 
     expect(QrSession::where('dining_table_id', $table->id)->count())->toBe(1);
 });
@@ -96,8 +97,10 @@ it('rejects a session when no token cookie is present', function () {
 
     $response = rmsGatedRequest($table);
 
-    expect($response)->toBeInstanceOf(RedirectResponse::class)
-        ->and($response->getTargetUrl())->toEndWith(route('session.expired'));
+    expect($response)->toBeInstanceOf(Response::class)
+        ->and($response->getStatusCode())->toBe(200)
+        ->and($response->getOriginalContent())->toBeInstanceOf(View::class)
+        ->and($response->getOriginalContent()->name())->toBe('customer.session-expired');
 });
 
 it('rejects a token minted for another table', function () {
@@ -107,8 +110,10 @@ it('rejects a token minted for another table', function () {
 
     $response = rmsGatedRequest($b, $raw);
 
-    expect($response)->toBeInstanceOf(RedirectResponse::class)
-        ->and($response->getTargetUrl())->toEndWith(route('session.expired'));
+    expect($response)->toBeInstanceOf(Response::class)
+        ->and($response->getStatusCode())->toBe(200)
+        ->and($response->getOriginalContent())->toBeInstanceOf(View::class)
+        ->and($response->getOriginalContent()->name())->toBe('customer.session-expired');
 });
 
 it('rejects an expired session', function () {
@@ -119,8 +124,11 @@ it('rejects an expired session', function () {
 
     $response = rmsGatedRequest($table, $raw);
 
-    expect($response)->toBeInstanceOf(RedirectResponse::class)
-        ->and($response->getTargetUrl())->toEndWith(route('session.expired'));
+    expect($response)->toBeInstanceOf(Response::class)
+        ->and($response->getStatusCode())->toBe(200)
+        ->and($response->getOriginalContent())->toBeInstanceOf(View::class)
+        ->and($response->getOriginalContent()->name())->toBe('customer.session-expired')
+        ->and(QrSession::first()->status)->toBe(QrSessionStatus::Expired);
 });
 
 it('rejects a closed session', function () {
@@ -131,9 +139,11 @@ it('rejects a closed session', function () {
 
     $response = rmsGatedRequest($table, $raw);
 
-    expect($response)->toBeInstanceOf(RedirectResponse::class)
-        ->and($response->getTargetUrl())->toEndWith(route('session.expired'))
-        ->and(QrSession::first()->status)->toBe('closed');
+    expect($response)->toBeInstanceOf(Response::class)
+        ->and($response->getStatusCode())->toBe(200)
+        ->and($response->getOriginalContent())->toBeInstanceOf(View::class)
+        ->and($response->getOriginalContent()->name())->toBe('customer.session-closed')
+        ->and(QrSession::first()->status)->toBe(QrSessionStatus::Closed);
 });
 
 it('removes the session cookie when re-scanning after closure mints a new session', function () {
@@ -144,7 +154,7 @@ it('removes the session cookie when re-scanning after closure mints a new sessio
 
     $response = $this->withCookie(QrSession::SESSION_COOKIE, $raw)
         ->get(route('qr.scan', $table->qr_token))
-        ->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
+        ->assertRedirect(route('customer.menu'));
 
     $newRaw = $response->getCookie(QrSession::SESSION_COOKIE)->getValue();
 

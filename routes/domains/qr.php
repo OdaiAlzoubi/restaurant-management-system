@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\QrSession\Http\Controllers\QrScanController;
+use App\Domains\QrSession\Http\Controllers\StaffQrSessionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,4 +20,18 @@ Route::middleware('web')->group(function () {
 
     Route::get('/session-expired', [QrScanController::class, 'expired'])
         ->name('session.expired');
+});
+
+Route::group([
+    'prefix' => localized_prefix(),
+], function () {
+    Route::middleware(['auth', 'ensure.user.is.active', 'ensure.password.changed', 'localizationRedirect', 'localeSessionRedirect'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/tables/{table}/session', [StaffQrSessionController::class, 'show'])
+            ->name('tables.session.show')
+            ->middleware('permission:view-tables');
+
+        Route::post('/tables/{table}/session/close', [StaffQrSessionController::class, 'close'])
+            ->name('tables.session.close')
+            ->middleware('permission:manage-tables');
+    });
 });

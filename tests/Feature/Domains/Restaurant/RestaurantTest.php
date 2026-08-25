@@ -215,7 +215,7 @@ it('regenerates a table qr after password confirmation and invalidates the old t
     $this->get(route('qr.scan', $oldToken))->assertNotFound();
 
     $this->get(route('qr.scan', $table->qr_token))
-        ->assertRedirect(route('menu.public', ['branch' => $table->branch_id]));
+        ->assertRedirect(route('customer.menu'));
 });
 
 it('lets users confirm their password through the fortify flow before regenerating', function () {

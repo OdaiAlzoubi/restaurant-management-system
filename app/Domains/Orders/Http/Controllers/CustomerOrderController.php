@@ -10,6 +10,9 @@ use App\Domains\Orders\Exceptions\CannotPlaceOrderException;
 use App\Domains\Orders\Http\Requests\PlaceOrderRequest;
 use App\Domains\Orders\Models\Order;
 use App\Domains\QrSession\Actions\ValidateQrSessionAction;
+use App\Domains\QrSession\Exceptions\InvalidQrSessionException;
+use App\Domains\QrSession\Exceptions\QrSessionClosedException;
+use App\Domains\QrSession\Exceptions\QrSessionExpiredException;
 use App\Domains\QrSession\Models\QrSession;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Redirect;
@@ -100,7 +103,11 @@ class CustomerOrderController extends Controller
             return null;
         }
 
-        return $this->validateSession->validate($token);
+        try {
+            return $this->validateSession->execute($token);
+        } catch (InvalidQrSessionException|QrSessionExpiredException|QrSessionClosedException) {
+            return null;
+        }
     }
 
     private function sessionExpired()

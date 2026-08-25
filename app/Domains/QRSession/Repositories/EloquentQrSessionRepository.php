@@ -12,12 +12,18 @@ class EloquentQrSessionRepository implements QrSessionRepositoryInterface
         return QrSession::find($id);
     }
 
-    public function findActive(string $hashedToken): ?QrSession
+    public function findByTokenHash(string $tokenHash): ?QrSession
     {
         return QrSession::query()
-            ->where('session_token', $hashedToken)
-            ->where('status', QrSession::STATUS_ACTIVE)
-            ->where('expires_at', '>', now())
+            ->whereHas('tokens', fn ($query) => $query->where('token_hash', $tokenHash))
+            ->latest('id')
+            ->first();
+    }
+
+    public function latestSessionForTable(int $tableId): ?QrSession
+    {
+        return QrSession::query()
+            ->where('dining_table_id', $tableId)
             ->latest('id')
             ->first();
     }

@@ -3,6 +3,8 @@
 return [
     'active' => 'Active',
     'inactive' => 'Inactive',
+    'expired' => 'Expired',
+    'closed' => 'Closed',
     'available' => 'Available',
     'unavailable' => 'Unavailable',
     'occupied' => 'Occupied',

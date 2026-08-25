@@ -92,6 +92,11 @@
                         <a href="{{ route('admin.tables.qr.download', $table) }}" class="btn btn-outline-primary">
                             <i class="bi bi-download me-1"></i>{{ __('tables.qr_download') }}
                         </a>
+                        @can('view', $table)
+                            <a href="{{ route('admin.tables.session.show', $table) }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-devices me-1"></i>{{ __('tables.session_view') }}
+                            </a>
+                        @endcan
                         @can('regenerate', $table)
                             <form method="POST" action="{{ route('admin.tables.qr.regenerate', $table) }}" class="d-inline">
                                 @csrf
